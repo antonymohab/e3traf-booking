@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ea">
+<title>Abouna · Confessions</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#fffdf9; --ink:#2a2119; --muted:#7c6b58;
+    --accent:#7c1f2c; --soft:#f1e4e3; --gold:#b28a3f;
+    --line:#e9dfd0; --ok:#2f6b45; --radius:16px;
+    --shadow:0 1px 2px rgba(42,33,25,.06),0 10px 30px rgba(42,33,25,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 16px 56px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow)}
+  .mark svg{width:20px;height:20px;fill:#fff}
+  h1{font-size:17px;margin:0}
+  .sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .lang{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 16px}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+  .field{margin-bottom:13px}
+  .btn{border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;padding:13px 18px;cursor:pointer;font-family:inherit}
+  .btn.wide{display:block;width:100%}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
+  .btn.small{padding:9px 13px;font-size:13px}
+  .tabs{display:flex;gap:8px;margin:0 0 16px;background:#efe8dc;border-radius:12px;padding:5px}
+  .tab{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tab.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(42,33,25,.09)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .stat div{flex:1 1 140px;background:#fbf7f0;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+  .stat span{font-size:12px;color:var(--muted)}
+  .stat b.small{font-size:15px}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .time{font-variant-numeric:tabular-nums;font-weight:800;font-size:13.5px;color:var(--accent);min-width:104px}
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:14.5px}
+  .who span{font-size:12.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
+  .wa{width:38px;height:38px;border-radius:50%;background:#25d366;display:grid;place-items:center;flex:0 0 auto;text-decoration:none}
+  .wa svg{width:20px;height:20px;fill:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+  .chip.busy{background:#f4efe6;color:#a8998a;border-style:dashed;font-weight:500}
+  .chip button{border:0;background:transparent;color:#b3a493;cursor:pointer;font-size:15px;line-height:1;padding:0}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+  .grid2{display:flex;gap:10px;flex-wrap:wrap}
+  .grid2>*{flex:1 1 150px}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
+      <div><h1 id="t-h">Abouna dashboard</h1><p class="sub" id="t-s">Confessions · 30 minutes each</p></div>
+    </div>
+    <button class="lang" id="langBtn">العربية</button>
+  </header>
+
+  <div class="card" id="login">
+    <span class="badge" id="t-demo">DEMO DATA</span>
+    <h2 id="t-loginT">Sign in</h2>
+    <p class="hint" id="t-loginH">Only the abouna has an account. Demo: any email and password sign in.</p>
+    <div class="field"><label id="t-email">Email</label><input id="email" type="email" value="abouna@example.com"></div>
+    <div class="field"><label id="t-pass">Password</label><input id="pass" type="password" value="demo1234"></div>
+    <button class="btn wide" id="signIn" type="button">Sign in</button>
+  </div>
+
+  <div id="app" hidden>
+    <div class="tabs">
+      <button class="tab on" id="tabToday">Today</button>
+      <button class="tab" id="tabSlots">My slots</button>
+    </div>
+
+    <section id="paneToday">
+      <div class="card">
+        <h2 id="t-todayT">Today</h2>
+        <div class="stat">
+          <div><b id="cntBook">4</b><span id="t-cnt">confessions</span></div>
+          <div><b id="range" class="small">5:00 PM – 7:00 PM</b><span id="t-range">booked range</span></div>
+        </div>
+        <div id="list"></div>
+      </div>
+    </section>
+
+    <section id="paneSlots" hidden>
+      <div class="card">
+        <h2 id="t-slotsT">Open the slots</h2>
+        <p class="hint" id="t-slotsH">Pick a day, then the hours you are free. The site splits them into 30-minute slots.</p>
+        <div class="field"><label id="t-day">Day</label><input id="day" type="date"></div>
+        <p class="hint" id="t-busyH">Busy on your Google Calendar that day:</p>
+        <div class="chips" id="busy"><span class="chip busy">10:00 AM – 11:30 AM</span><span class="chip busy">1:00 PM – 2:00 PM</span></div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field"><label id="t-from">From</label><input id="from" type="time" value="17:00"></div>
+          <div class="field"><label id="t-to">To</label><input id="to" type="time" value="20:00"></div>
+        </div>
+        <button class="btn" id="gen" type="button">Create slots</button>
+        <div class="chips" id="made"></div>
+      </div>
+    </section>
+  </div>
+</div>
+<script>
+const T = {
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Only the abouna has an account. Demo: any email and password sign in.",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"أبونا فقط له حساب. تجريبي: أي إيميل وباسورد هيدخلوك.",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+};
+let lang = localStorage.getItem("e3traf_lang") || "en";
+const bookings = [
+  {name:"Mina Adel", phone:"01012345678", at:"17:00", end:"17:30"},
+  {name:"Mariam Samir", phone:"01198765432", at:"17:30", end:"18:00"},
+  {name:"Bishoy Nabil", phone:"01234567890", at:"18:30", end:"19:00"},
+  {name:"Verena Hany", phone:"01098761234", at:"19:00", end:"19:30"}
+];
+const fmt=(t)=>{const h=+t.slice(0,2), m=+t.slice(3,5); const d=new Date(2000,0,1,h,m);
+  return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true}).format(d);};
+
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t.h;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-h",t.h); set("t-s",t.s); set("t-loginT",t.loginT); set("t-loginH",t.loginH);
+  set("t-email",t.email); set("t-pass",t.pass); set("t-demo",t.demo);
+  set("tabToday",t.today); set("tabSlots",t.slots); set("t-todayT",t.todayT);
+  set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
+  set("t-slotsH",t.slotsH); set("t-day",t.day); set("t-busyH",t.busyH);
+  set("t-from",t.from); set("t-to",t.to); set("gen",t.create);
+  set("range",fmt(bookings[0].at)+" – "+fmt(bookings[bookings.length-1].end));
+  set("cntBook",new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(bookings.length));
+  document.getElementById("langBtn").textContent = lang==="en"?"العربية":"English";
+  const list=document.getElementById("list"); list.innerHTML="";
+  bookings.forEach(b=>{
+    const row=document.createElement("div"); row.className="row";
+    const time=document.createElement("div"); time.className="time"; time.textContent=fmt(b.at)+" – "+fmt(b.end);
+    const who=document.createElement("div"); who.className="who";
+    const nm=document.createElement("b"); nm.textContent=b.name;
+    const ph=document.createElement("span"); ph.textContent=b.phone;
+    who.append(nm,ph);
+    const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
+    a.href="https://wa.me/2"+b.phone.replace(/^0/,"")+"?text="+encodeURIComponent(T[lang].msg(b.name,fmt(b.at),fmt(b.at)));
+    a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
+    row.append(time,who,a); list.appendChild(row);
+  });
+  renderMade();
+}
+function renderMade(){
+  const made=document.getElementById("made"); made.innerHTML="";
+  const f=document.getElementById("from").value||"17:00";
+  const t=document.getElementById("to").value||"20:00";
+  const toMin=v=>{const p=v.split(":"); return (+p[0])*60+(+p[1]);};
+  for(let m=toMin(f); m+30<=toMin(t); m+=30){
+    const hh=String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
+    const c=document.createElement("span"); c.className="chip";
+    c.appendChild(document.createTextNode(fmt(hh+":"+mm)+" – "));
+    const x=document.createElement("button"); x.type="button"; x.textContent="\u00d7"; x.onclick=()=>c.remove();
+    c.appendChild(x); made.appendChild(c);
+  }
+}
+document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
+document.getElementById("signIn").onclick=()=>{document.getElementById("login").hidden=true; document.getElementById("app").hidden=false;};
+document.getElementById("tabToday").onclick=()=>{document.getElementById("tabToday").classList.add("on"); document.getElementById("tabSlots").classList.remove("on"); document.getElementById("paneToday").hidden=false; document.getElementById("paneSlots").hidden=true;};
+document.getElementById("tabSlots").onclick=()=>{document.getElementById("tabSlots").classList.add("on"); document.getElementById("tabToday").classList.remove("on"); document.getElementById("paneSlots").hidden=false; document.getElementById("paneToday").hidden=true;};
+document.getElementById("gen").onclick=renderMade;
+document.getElementById("day").value=new Date().toISOString().slice(0,10);
+paint();
+</script>
+</body>
+</html>
