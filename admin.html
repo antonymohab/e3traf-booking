@@ -76,13 +76,15 @@
   <div class="card" id="login">
     <span class="badge" id="t-demo">DEMO DATA</span>
     <h2 id="t-loginT">Sign in</h2>
-    <p class="hint" id="t-loginH">Only the abouna has an account. Demo: any email and password sign in.</p>
+    <p class="hint" id="t-loginH">Placeholder login, demo only. Email abouna@example.com and password e3traf2026 open the dashboard. The real account replaces this in the next step.</p>
     <div class="field"><label id="t-email">Email</label><input id="email" type="email" value="abouna@example.com"></div>
     <div class="field"><label id="t-pass">Password</label><input id="pass" type="password" value="demo1234"></div>
     <button class="btn wide" id="signIn" type="button">Sign in</button>
+    <p class="note" id="loginErr" hidden style="color:#b3261e">Wrong email or password.</p>
   </div>
 
   <div id="app" hidden>
+    <p class="hint" id="whoami" style="margin:0 0 10px"></p>
     <div class="tabs">
       <button class="tab on" id="tabToday">Today</button>
       <button class="tab" id="tabSlots">My slots</button>
@@ -118,8 +120,8 @@
 </div>
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Only the abouna has an account. Demo: any email and password sign in.",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"أبونا فقط له حساب. تجريبي: أي إيميل وباسورد هيدخلوك.",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -142,6 +144,7 @@ function paint(){
   set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
   set("t-slotsH",t.slotsH); set("t-day",t.day); set("t-busyH",t.busyH);
   set("t-from",t.from); set("t-to",t.to); set("gen",t.create);
+  document.getElementById("whoami").innerHTML = t.who + " · <a href=\"#\" id=\"signOut\">" + t.signout + "</a>";
   set("range",fmt(bookings[0].at)+" – "+fmt(bookings[bookings.length-1].end));
   set("cntBook",new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(bookings.length));
   document.getElementById("langBtn").textContent = lang==="en"?"العربية":"English";
@@ -174,10 +177,21 @@ function renderMade(){
   }
 }
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
-document.getElementById("signIn").onclick=()=>{document.getElementById("login").hidden=true; document.getElementById("app").hidden=false;};
+document.getElementById("signIn").onclick=()=>{
+  const e=document.getElementById("email").value.trim().toLowerCase();
+  const p=document.getElementById("pass").value;
+  if(e==="abouna@example.com" && p==="e3traf2026"){
+    document.getElementById("loginErr").hidden=true;
+    document.getElementById("login").hidden=true;
+    document.getElementById("app").hidden=false;
+  } else {
+    document.getElementById("loginErr").hidden=false;
+  }
+};
 document.getElementById("tabToday").onclick=()=>{document.getElementById("tabToday").classList.add("on"); document.getElementById("tabSlots").classList.remove("on"); document.getElementById("paneToday").hidden=false; document.getElementById("paneSlots").hidden=true;};
 document.getElementById("tabSlots").onclick=()=>{document.getElementById("tabSlots").classList.add("on"); document.getElementById("tabToday").classList.remove("on"); document.getElementById("paneSlots").hidden=false; document.getElementById("paneToday").hidden=true;};
 document.getElementById("gen").onclick=renderMade;
+document.addEventListener("click",(ev)=>{ if(ev.target && ev.target.id==="signOut"){ ev.preventDefault(); document.getElementById("app").hidden=true; document.getElementById("login").hidden=false; } });
 document.getElementById("day").value=new Date().toISOString().slice(0,10);
 paint();
 </script>
