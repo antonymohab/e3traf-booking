@@ -60,6 +60,37 @@
   .badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
   .grid2{display:flex;gap:10px;flex-wrap:wrap}
   .grid2>*{flex:1 1 150px}
+  /* person card */
+  .backdrop{position:fixed;inset:0;background:rgba(42,33,25,.38);z-index:40;animation:fade .16s ease-out}
+  .sheet{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:88vh;overflow:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(42,33,25,.22);
+    padding:26px 18px 22px;animation:up .18s ease-out}
+  @media(min-width:720px){ .sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px;max-height:86vh;animation:fadein .16s ease-out} }
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .sheet:focus{outline:none}
+  .sheet-x{position:absolute;top:4px;inset-inline-end:10px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:6px}
+  .p-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+  .p-id{min-width:0}
+  .p-id h2{margin:0 0 2px;font-size:19px}
+  .p-phone{margin:0;font-size:13.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
+  .p-hist{margin:6px 0 0;font-size:12.5px;color:var(--muted)}
+  .p-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .p-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .avatar{width:64px;height:64px;flex:0 0 auto;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px;border:1px solid var(--line);overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .p-rows{margin:16px 0 0;border-top:1px solid var(--line)}
+  .prow{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .prow dt{flex:0 0 42%;color:var(--muted);font-size:12.5px;font-weight:800;margin:0}
+  .prow dd{margin:0;flex:1;min-width:0}
+  .prow dd.empty{color:#b3a493}
+  .p-empty{margin:14px 0 0;background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+  .p-empty p{margin:0;font-size:13px;color:var(--muted)}
+  .p-form{margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px}
+  .p-foot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .note{font-size:11.5px;color:#a8998a;margin:12px 0 0}
+  .row{cursor:pointer}
+  .row:hover{background:#fbf7f0}
+  .row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -118,10 +149,46 @@
     </section>
   </div>
 </div>
+  <div class="backdrop" id="backdrop" hidden></div>
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="p-name" tabindex="-1" hidden>
+    <button class="sheet-x" id="sheetClose" type="button">&times;</button>
+    <div class="p-head">
+      <div class="p-id">
+        <h2 id="p-name"></h2>
+        <p class="p-phone" id="p-phone"></p>
+        <p class="p-hist" id="p-hist"></p>
+        <div class="p-actions">
+          <a class="btn small ghost" id="p-call" href="#"></a>
+          <a class="btn small" id="p-wa" href="#" target="_blank" rel="noopener"></a>
+        </div>
+      </div>
+      <div class="avatar" id="p-avatar"></div>
+    </div>
+    <dl class="p-rows" id="p-rows"></dl>
+    <div class="p-empty" id="p-empty" hidden><p id="p-empty-h"></p></div>
+    <form class="p-form" id="p-form" hidden>
+      <div class="field"><label id="t-status">Student or working</label>
+        <select id="f-status">
+          <option value=""></option>
+          <option value="student" id="o-student"></option>
+          <option value="working" id="o-working"></option>
+        </select>
+      </div>
+      <div class="field"><label id="t-org">School, university or workplace</label><input id="f-org" type="text"></div>
+      <div class="field"><label id="t-major">Major or job</label><input id="f-major" type="text"></div>
+      <div class="field"><label id="t-hobbies">Hobbies</label><input id="f-hobbies" type="text"></div>
+      <button class="btn small" type="submit" id="f-save">Save</button>
+    </form>
+    <div class="p-foot">
+      <button class="btn ghost small" id="p-edit" type="button"></button>
+    </div>
+    <p class="note" id="p-note"></p>
+  </aside>
+
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet.",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه.",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -159,9 +226,15 @@ function paint(){
     const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
     a.href="https://wa.me/2"+b.phone.replace(/^0/,"")+"?text="+encodeURIComponent(T[lang].msg(b.name,fmt(b.at),fmt(b.at)));
     a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
-    row.append(time,who,a); list.appendChild(row);
+    row.append(time,who,a);
+    row.tabIndex=0; row.setAttribute("role","button");
+    row.setAttribute("aria-label", b.name+", "+fmt(b.at));
+    row.onclick=(ev)=>{ if(ev.target.closest("a")) return; openPerson(b); };
+    row.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(b); } };
+    list.appendChild(row);
   });
   renderMade();
+  paintSheet();
 }
 function renderMade(){
   const made=document.getElementById("made"); made.innerHTML="";
@@ -176,6 +249,109 @@ function renderMade(){
     c.appendChild(x); made.appendChild(c);
   }
 }
+
+const people = {
+  "01012345678": {status:"student", org:"Ain Shams University, Faculty of Engineering", major:"Mechatronics engineering", hobbies:"Football, reading", photo:null, visits:["2026-11-14","2026-10-03"]},
+  "01198765432": {status:"working", org:"Banque Misr, Nasr City branch", major:"Customer service", hobbies:"Cooking, long walks", photo:null, visits:["2026-11-21"]},
+  "01234567890": {status:"student", org:"Faculty of Pharmacy, Cairo University", major:"Pharmacy", hobbies:"", photo:null, visits:[]},
+  "01098761234": {status:null, org:null, major:null, hobbies:null, photo:null, visits:[]}
+};
+let openPhone = null;
+const todayISO = () => new Date().toISOString().slice(0,10);
+const loc = () => lang==="ar" ? "ar-EG" : "en-GB";
+const num = (n) => new Intl.NumberFormat(loc()).format(n);
+const fmtDate = (iso) => new Intl.DateTimeFormat(loc(),{day:"numeric",month:"short",year:"numeric"}).format(new Date(iso+"T12:00:00"));
+function ord(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function rel(iso){
+  const days = Math.round((new Date(todayISO()) - new Date(iso+"T12:00:00"))/86400000);
+  const rf = new Intl.RelativeTimeFormat(lang==="ar"?"ar":"en",{numeric:"auto"});
+  if(days < 14) return rf.format(-days,"day");
+  if(days < 70) return rf.format(-Math.round(days/7),"week");
+  return rf.format(-Math.round(days/30),"month");
+}
+function personOf(b){ if(!people[b.phone]) people[b.phone]={status:null,org:null,major:null,hobbies:null,photo:null,visits:[]}; return people[b.phone]; }
+function initials(name){ return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(""); }
+function historyLine(p){
+  const t=T[lang];
+  const past=(p.visits||[]).filter(d=>d<todayISO()).sort().reverse();
+  if(!past.length) return t.firstVisit;
+  return t.lastSeen(fmtDate(past[0]), rel(past[0]), t.visitN(past.length+1));
+}
+function paintSheet(){
+  if(!openPhone) return;
+  const t=T[lang], b=bookings.find(x=>x.phone===openPhone);
+  if(!b){ closeSheet(); return; }
+  const p=personOf(b);
+  document.getElementById("p-name").textContent=b.name;
+  document.getElementById("p-phone").textContent=b.phone;
+  document.getElementById("p-hist").textContent=historyLine(p);
+  const av=document.getElementById("p-avatar"); av.innerHTML="";
+  if(p.photo){ const img=document.createElement("img"); img.src=p.photo; img.alt=""; av.appendChild(img); }
+  else av.textContent=initials(b.name);
+  const call=document.getElementById("p-call"); call.textContent=t.call; call.href="tel:"+b.phone;
+  const wa=document.getElementById("p-wa"); wa.textContent=t.wa;
+  wa.href="https://wa.me/2"+b.phone.replace(/^0/,"")+"?text="+encodeURIComponent(t.msg(b.name,fmtDate(todayISO()),fmt(b.at)));
+  const rows=document.getElementById("p-rows"); rows.innerHTML="";
+  const items=[
+    [t.status, p.status ? t[p.status] : ""],
+    [t.org, p.org||""],
+    [t.major, p.major||""],
+    [t.hobbies, p.hobbies||""]
+  ];
+  items.forEach(([label,val])=>{
+    const wrap=document.createElement("div"); wrap.className="prow";
+    const dt=document.createElement("dt"); dt.textContent=label;
+    const dd=document.createElement("dd"); dd.textContent=val||"—";
+    if(!val) dd.className="empty";
+    wrap.append(dt,dd); rows.appendChild(wrap);
+  });
+  const empty=!p.status && !p.org && !p.major && !p.hobbies;
+  const box=document.getElementById("p-empty");
+  box.hidden=!empty;
+  if(empty) document.getElementById("p-empty-h").textContent=t.noDetails+" "+t.photoLater;
+  const edit=document.getElementById("p-edit"); edit.textContent=empty?t.addDetails:t.editDetails;
+  document.getElementById("p-note").textContent=t.demoNote;
+  document.getElementById("t-status").textContent=t.status;
+  document.getElementById("t-org").textContent=t.org;
+  document.getElementById("t-major").textContent=t.major;
+  document.getElementById("t-hobbies").textContent=t.hobbies;
+  document.getElementById("o-student").textContent=t.student;
+  document.getElementById("o-working").textContent=t.working;
+  document.getElementById("f-save").textContent=t.save;
+  document.getElementById("sheetClose").setAttribute("aria-label",t.close);
+  document.getElementById("f-status").value=p.status||"";
+  document.getElementById("f-org").value=p.org||"";
+  document.getElementById("f-major").value=p.major||"";
+  document.getElementById("f-hobbies").value=p.hobbies||"";
+}
+function openPerson(b){
+  openPhone=b.phone;
+  document.getElementById("p-form").hidden=true;
+  paintSheet();
+  document.getElementById("backdrop").hidden=false;
+  document.getElementById("sheet").hidden=false;
+  document.getElementById("sheet").focus();
+}
+function closeSheet(){
+  openPhone=null;
+  document.getElementById("backdrop").hidden=true;
+  document.getElementById("sheet").hidden=true;
+  document.getElementById("p-form").hidden=true;
+}
+document.getElementById("sheetClose").onclick=closeSheet;
+document.getElementById("backdrop").onclick=closeSheet;
+document.addEventListener("keydown",(ev)=>{ if(ev.key==="Escape" && openPhone) closeSheet(); });
+document.getElementById("p-edit").onclick=()=>{ const f=document.getElementById("p-form"); f.hidden=!f.hidden; document.getElementById("p-empty").hidden=f.hidden?(!personOf({phone:openPhone}).status && !personOf({phone:openPhone}).org && !personOf({phone:openPhone}).major && !personOf({phone:openPhone}).hobbies):true; if(!f.hidden) document.getElementById("f-status").focus(); };
+document.getElementById("p-form").onsubmit=(ev)=>{
+  ev.preventDefault();
+  const p=personOf({phone:openPhone});
+  p.status=document.getElementById("f-status").value||null;
+  p.org=document.getElementById("f-org").value.trim()||null;
+  p.major=document.getElementById("f-major").value.trim()||null;
+  p.hobbies=document.getElementById("f-hobbies").value.trim()||null;
+  document.getElementById("p-form").hidden=true;
+  paintSheet();
+};
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
 document.getElementById("signIn").onclick=()=>{
   const e=document.getElementById("email").value.trim().toLowerCase();
