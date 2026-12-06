@@ -63,6 +63,26 @@
   .who span{font-size:12.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
   .wa{width:38px;height:38px;border-radius:50%;background:#25d366;display:grid;place-items:center;flex:0 0 auto;text-decoration:none}
   .wa svg{width:20px;height:20px;fill:#fff}
+  /* today rows: one strong line per row, everything else quiet */
+  .ap{display:flex;align-items:center;gap:13px;padding:17px 0;border-top:1px solid #f2ebdf;cursor:pointer;border-radius:12px}
+  .ap:first-of-type{border-top:0}
+  .ap:hover .apname{color:var(--accent)}
+  .ap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  .ap .att{width:28px;height:28px;border-width:1.5px;border-color:#cfc2b0}
+  .ap .att .blank{width:6px;height:6px;background:#d3c6b4}
+  .apmain{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:7px}
+  .apname{font-size:16px;font-weight:700;color:var(--ink);line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apmeta{display:flex;align-items:center;flex-wrap:wrap;column-gap:7px;row-gap:3px;min-width:0;line-height:1.2}
+  .aptime{font-size:12.5px;font-weight:700;color:#8b7663;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .apsep{color:#cbbda9;font-style:normal;font-size:12px;line-height:1}
+  .apphone{font-size:12.5px;color:#a2937f;direction:ltr;unicode-bidi:plaintext;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .apacts{display:flex;align-items:center;gap:2px;flex:0 0 auto}
+  .ap .wa{width:36px;height:36px;border-radius:50%;background:#eaf7ef;border:1px solid #d3ebdc;display:grid;place-items:center;text-decoration:none;flex:0 0 auto}
+  .ap .wa svg{width:18px;height:18px;fill:#1f8a4c}
+  .ap .wa:hover{background:#ddf1e5}
+  .ap .del{width:32px;height:32px;border:0;background:transparent;color:#bcae9c;display:grid;place-items:center;padding:0;border-radius:50%;flex:0 0 auto}
+  .ap .del svg{width:15px;height:15px;fill:currentColor}
+  .ap .del:hover{color:#b3261e;background:#fbe0de}
   .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
   .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
   .chip.busy{background:#f4efe6;color:#a8998a;border-style:dashed;font-weight:500}
@@ -491,6 +511,11 @@ const bookings = [
 ];
 const fmt=(t)=>{const h=+t.slice(0,2), m=+t.slice(3,5); const d=new Date(2000,0,1,h,m);
   return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true}).format(d);};
+/* "5:00 pm – 5:30 pm" -> "5:00 – 5:30 pm" so a row stays on one quiet line */
+const fmtRange=(a,b)=>{const s0=fmt(a), e0=fmt(b); const re=/\s*([AaPp]\.?[Mm]\.?|\u0635|\u0645)$/;
+  const ms=s0.match(re), me=e0.match(re);
+  if(ms&&me&&ms[1]===me[1]) return s0.slice(0,ms.index)+" \u2013 "+e0;
+  return s0+" \u2013 "+e0;};
 
 function paint(){
   const t=T[lang];
@@ -521,7 +546,7 @@ function paint(){
   sb.textContent=t.share; sb.setAttribute("aria-label",t.share); sb.setAttribute("data-href", shareHref());
   const list=document.getElementById("list"); list.innerHTML="";
   shown.forEach(b=>{
-    const row=document.createElement("div"); row.className="row";
+    const row=document.createElement("div"); row.className="ap";
     const st0=attOf(b.phone);
     const att=document.createElement("button"); att.type="button"; att.className="att";
     att.setAttribute("data-state", st0||"none");
@@ -529,11 +554,14 @@ function paint(){
     att.setAttribute("aria-label", b.name+": "+(st0==="came"?t.attCame:(st0==="no"?t.attNo:t.attNone)));
     att.innerHTML='<span class="blank"></span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
     att.onclick=function(ev){ ev.stopPropagation(); cycleAtt(b.phone); };
-    const time=document.createElement("div"); time.className="time"; time.textContent=fmt(b.at)+" – "+fmt(b.end);
-    const who=document.createElement("div"); who.className="who";
-    const nm=document.createElement("b"); nm.textContent=b.name;
-    const ph=document.createElement("span"); ph.textContent=b.phone;
-    who.append(nm,ph);
+    const main=document.createElement("div"); main.className="apmain";
+    const nm=document.createElement("b"); nm.className="apname"; nm.textContent=b.name;
+    const meta=document.createElement("div"); meta.className="apmeta";
+    const time=document.createElement("span"); time.className="aptime"; time.textContent=fmtRange(b.at,b.end);
+    const sep=document.createElement("i"); sep.className="apsep"; sep.textContent="\u00b7"; sep.setAttribute("aria-hidden","true");
+    const ph=document.createElement("span"); ph.className="apphone"; ph.textContent=b.phone;
+    meta.append(time,sep,ph);
+    main.append(nm,meta);
     const delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="del";
     delBtn.setAttribute("aria-label", t.delAria(b.name));
     delBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg>';
@@ -541,7 +569,8 @@ function paint(){
     const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
     a.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(T[lang].msg(b.name,fmt(b.at),fmt(b.at)));
     a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
-    row.append(att,time,who,delBtn,a);
+    const acts=document.createElement("div"); acts.className="apacts"; acts.append(a,delBtn);
+    row.append(att,main,acts);
     row.tabIndex=0; row.setAttribute("role","button");
     row.setAttribute("aria-label", b.name+", "+fmt(b.at));
     row.onclick=(ev)=>{ if(ev.target.closest("a")) return; openPerson(b.phone,b.name); };
