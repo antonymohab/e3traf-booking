@@ -40,9 +40,9 @@
   .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
   .btn.small{padding:9px 13px;font-size:13px}
   .tabs{display:flex;gap:8px;margin:0 0 16px;background:#efe8dc;border-radius:12px;padding:5px}
-  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:4px;background:#fff;border-top:1px solid #ece5d9;border-bottom:solid var(--accent);border-bottom-width:env(safe-area-inset-bottom,0px);padding:12px 8px 10px}
-  .bnav-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;border:0;background:transparent;padding:2px 2px;border-radius:12px;color:#9c8f7d;font-family:inherit;font-size:11px;font-weight:700;line-height:1.15;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
-  .bnav-i svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#fff;border-top:1px solid #ece5d9;border-bottom:solid var(--accent);border-bottom-width:env(safe-area-inset-bottom,0px);padding:12px 8px 10px}
+  .bnav-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;border:0;background:transparent;padding:2px 1px;border-radius:12px;color:#9c8f7d;font-family:inherit;font-size:10px;font-weight:700;line-height:1.15;cursor:pointer;text-align:center;-webkit-tap-highlight-color:transparent}
+  .bnav-i svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;display:block}
   .bnav-i svg .fill{fill:currentColor;stroke:none}
   .bnav-i .lbl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .bnav-i.on{color:var(--accent);font-weight:800}
@@ -74,6 +74,16 @@
   .daymid b{font-size:15px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .todaychip{border:1px solid var(--line);background:#fbf7f0;color:var(--accent);border-radius:999px;padding:4px 10px;font-size:11.5px;font-weight:800;cursor:pointer;font-family:inherit;flex:0 0 auto}
   .todaychip:hover{border-color:var(--accent)}
+  /* my bookings: days he opened, with the bookers under each */
+  .bkday{padding:14px 0;border-top:1px solid #f2ebdf}
+  .bkday:first-child{border-top:0;padding-top:2px}
+  .bkhead{display:flex;align-items:baseline;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 6px}
+  .bkhead b{font-size:14.5px;font-weight:800;color:var(--ink)}
+  .bkrange{font-size:12px;font-weight:700;color:#8b7663;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .bknone{margin:2px 0 0;font-size:12.5px;color:#a2937f}
+  .bkpast{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}
+  .bkpast summary{cursor:pointer;font-size:12.5px;font-weight:800;color:var(--muted);padding:4px 0}
+  .bkpast summary::marker{color:#cbbda9}
   /* today rows: one strong line per row, everything else quiet */
   .ap{display:flex;align-items:center;gap:13px;padding:17px 0;border-top:1px solid #f2ebdf;cursor:pointer;border-radius:12px}
   .ap:first-of-type{border-top:0}
@@ -243,6 +253,7 @@
   <div id="app" hidden>
     <nav class="bnav" id="bnav" aria-label="Sections">
       <button class="bnav-i on" id="tabToday" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.1" y="5.1" width="17.8" height="15.8" rx="3.2"/><path class="fill" d="M3.1 8.3a3.2 3.2 0 0 1 3.2-3.2h11.4a3.2 3.2 0 0 1 3.2 3.2v1.2H3.1z"/><circle class="fill" cx="8.5" cy="13.1" r="1.15"/><circle class="fill" cx="12" cy="13.1" r="1.15"/><circle class="fill" cx="15.5" cy="13.1" r="1.15"/><circle class="fill" cx="8.5" cy="16.7" r="1.15"/><circle class="fill" cx="12" cy="16.7" r="1.15"/></svg><span class="lbl" id="tabTodayL">Today</span></button>
+      <button class="bnav-i" id="tabBookings" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3.6" width="16" height="16.8" rx="3.2"/><path d="M8 8.6h8M8 12h8M8 15.4h5"/></svg><span class="lbl" id="tabBookingsL">My bookings</span></button>
       <button class="bnav-i" id="tabSlots" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5.1l3.3 2"/></svg><span class="lbl" id="tabSlotsL">My slots</span></button>
       <button class="bnav-i" id="tabKids" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M2.8 19.6c0-3.4 2.8-5.7 6.2-5.7s6.2 2.3 6.2 5.7"/><circle cx="17.4" cy="9.2" r="2.4"/><path d="M15.8 14.4c2.7.3 4.7 2.3 4.7 5"/></svg><span class="lbl" id="tabKidsL">My children</span></button>
       <button class="bnav-i" id="tabLate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.2h10M7 20.8h10"/><path d="M8.4 3.2v2.6c0 2.3 3.6 4 3.6 6.2s-3.6 3.9-3.6 6.2v2.6M15.6 3.2v2.6c0 2.3-3.6 4-3.6 6.2s3.6 3.9 3.6 6.2v2.6"/></svg><span class="lbl" id="tabLateL">Late</span></button>
@@ -266,6 +277,14 @@
         </div>
         <div id="list"></div>
         <p class="hint empty-hint" id="todayEmpty" hidden></p>
+      </div>
+    </section>
+
+    <section id="paneBookings" hidden>
+      <div class="card">
+        <h2 id="t-bkTitle">My bookings</h2>
+        <p class="hint" id="t-bkHint">Every day you opened, and who booked with you.</p>
+        <div id="bkList"></div>
       </div>
     </section>
 
@@ -514,8 +533,8 @@
 </script>
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",gcalSignIn:"Connect Google Calendar",gcalOut:"Disconnect",gcalIn:function(e){return "Connected: "+e;},gcalDemo:"Showing stand-in events. Connect to read your real calendar.",gcalLoading:"Reading your calendar...",gcalErr:"Could not read your calendar. Try again.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",prevDay:"Previous day",nextDay:"Next day",backToday:"Today",dayEmpty:"No confessions on this day.",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},msg:function(n,when,cal,cancel,contact){return "Hello "+n+", your confession is booked for "+when+" with Abouna Bishoy.\n\nAdd it to your calendar: "+cal+"\nTo cancel: "+cancel+"\nContact: "+contact;}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",gcalSignIn:"اربط تقويم جوجل",gcalOut:"افصل",gcalIn:function(e){return "متوصل: "+e;},gcalDemo:"الأحداث دي تجريبية. اتوصل عشان تشوف تقويمك الحقيقي.",gcalLoading:"بيقرا تقويمك...",gcalErr:"مش قادر يقرا تقويمك. جرب تاني.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"مشارك",bookedToday:"محجوز النهارده",prevDay:"اليوم اللي فات",nextDay:"اليوم اللي جاي",backToday:"النهارده",dayEmpty:"مفيش اعترافات في اليوم ده.",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},msg:function(n,when,cal,cancel,contact){return "أهلاً "+n+"، تم حجز اعترافك "+when+" مع أبونا بيشوي.\n\nضيفه للتقويم: "+cal+"\nللإلغاء: "+cancel+"\nللتواصل: "+contact;}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",gcalSignIn:"Connect Google Calendar",gcalOut:"Disconnect",gcalIn:function(e){return "Connected: "+e;},gcalDemo:"Showing stand-in events. Connect to read your real calendar.",gcalLoading:"Reading your calendar...",gcalErr:"Could not read your calendar. Try again.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",dash:"Dashboard",myBookings:"My bookings",bkTitle:"My bookings",bkHint:"Every day you opened, and who booked with you.",bkNone:"No bookings yet.",bkPast:"Past days",prevDay:"Previous day",nextDay:"Next day",backToday:"Today",dayEmpty:"No confessions on this day.",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},msg:function(n,when,cal,cancel,contact){return "Hello "+n+", your confession is booked for "+when+" with Abouna Bishoy.\n\nAdd it to your calendar: "+cal+"\nTo cancel: "+cancel+"\nContact: "+contact;}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",gcalSignIn:"اربط تقويم جوجل",gcalOut:"افصل",gcalIn:function(e){return "متوصل: "+e;},gcalDemo:"الأحداث دي تجريبية. اتوصل عشان تشوف تقويمك الحقيقي.",gcalLoading:"بيقرا تقويمك...",gcalErr:"مش قادر يقرا تقويمك. جرب تاني.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"شارك",bookedToday:"محجوز النهارده",dash:"لوحة التحكم",myBookings:"حجوزاتي",bkTitle:"حجوزاتي",bkHint:"كل يوم فتحته، ومين حجز معاك.",bkNone:"مفيش حجوزات لسه.",bkPast:"أيام فاتت",prevDay:"اليوم اللي فات",nextDay:"اليوم اللي جاي",backToday:"النهارده",dayEmpty:"مفيش اعترافات في اليوم ده.",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},msg:function(n,when,cal,cancel,contact){return "أهلاً "+n+"، تم حجز اعترافك "+when+" مع أبونا بيشوي.\n\nضيفه للتقويم: "+cal+"\nللإلغاء: "+cancel+"\nللتواصل: "+contact;}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -536,6 +555,78 @@ const fmtRange=(a,b)=>{const s0=fmt(a), e0=fmt(b); const re=/\s*([AaPp]\.?[Mm]\.
   if(ms&&me&&ms[1]===me[1]) return s0.slice(0,ms.index)+" \u2013 "+e0;
   return s0+" \u2013 "+e0;};
 
+function appointmentRow(b, withAtt){
+  const t=T[lang];
+  const row=document.createElement("div"); row.className="ap";
+  if(withAtt){
+    const st0=attOf(b.phone);
+    const att=document.createElement("button"); att.type="button"; att.className="att";
+    att.setAttribute("data-state", st0||"none");
+    att.setAttribute("aria-pressed", st0?"true":"false");
+    att.setAttribute("aria-label", b.name+": "+(st0==="came"?t.attCame:(st0==="no"?t.attNo:t.attNone)));
+    att.innerHTML='<span class="blank"></span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    att.onclick=function(ev){ ev.stopPropagation(); cycleAtt(b.phone); };
+    row.appendChild(att);
+  }
+  const main=document.createElement("div"); main.className="apmain";
+  const nm=document.createElement("b"); nm.className="apname"; nm.textContent=b.name;
+  const meta=document.createElement("div"); meta.className="apmeta";
+  const time=document.createElement("span"); time.className="aptime"; time.textContent=fmtRange(b.at,b.end);
+  const sep=document.createElement("i"); sep.className="apsep"; sep.textContent="\u00b7"; sep.setAttribute("aria-hidden","true");
+  const ph=document.createElement("span"); ph.className="apphone"; ph.textContent=b.phone;
+  meta.append(time,sep,ph);
+  main.append(nm,meta);
+  const delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="del";
+  delBtn.setAttribute("aria-label", t.delAria(b.name));
+  delBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg>';
+  delBtn.onclick=function(ev){ ev.stopPropagation(); askDelete(b.phone); };
+  const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
+  a.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(bookingMsg(b));
+  a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
+  const acts=document.createElement("div"); acts.className="apacts"; acts.append(a,delBtn);
+  row.append(main,acts);
+  row.tabIndex=0; row.setAttribute("role","button");
+  row.setAttribute("aria-label", b.name+", "+fmt(b.at));
+  row.onclick=(ev)=>{ if(ev.target.closest("a")) return; openPerson(b.phone,b.name); };
+  row.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(b.phone,b.name); } };
+  return row;
+}
+function dayRangeText(k){
+  const sl=openSlotsFor(k); if(!sl.length) return "";
+  return fmt(sl[0])+" \u2013 "+fmt(addMin(sl[sl.length-1],30));
+}
+function renderBookings(){
+  const box=document.getElementById("bkList"); if(!box) return;
+  const t=T[lang]; box.innerHTML="";
+  const today=cairoISO(), upcoming=[], past=[];
+  for(let i=-14;i<=21;i++){
+    const k=addDays(today,i);
+    if(!openSlotsFor(k).length) continue;
+    (i<0?past:upcoming).push(k);
+  }
+  function dayBlock(k){
+    const wrap=document.createElement("div"); wrap.className="bkday";
+    const head=document.createElement("div"); head.className="bkhead";
+    const nm=document.createElement("b"); nm.textContent=dayLabelText(k);
+    const rg=document.createElement("span"); rg.className="bkrange"; rg.textContent=dayRangeText(k);
+    head.append(nm,rg); wrap.appendChild(head);
+    const list=bookings.filter(function(b){ return bookingDay(b)===k; }).sort(function(a,b){ return a.at<b.at?-1:1; });
+    if(!list.length){
+      const em=document.createElement("p"); em.className="bknone"; em.textContent=t.bkNone; wrap.appendChild(em);
+    }else{
+      list.forEach(function(b){ wrap.appendChild(appointmentRow(b,false)); });
+    }
+    return wrap;
+  }
+  upcoming.forEach(function(k){ box.appendChild(dayBlock(k)); });
+  if(past.length){
+    const d=document.createElement("details"); d.className="bkpast";
+    const sm=document.createElement("summary"); sm.textContent=t.bkPast+" ("+past.length+")";
+    d.appendChild(sm);
+    past.slice().reverse().forEach(function(k){ d.appendChild(dayBlock(k)); });
+    box.appendChild(d);
+  }
+}
 function paint(){
   const t=T[lang];
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
@@ -543,7 +634,8 @@ function paint(){
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   set("t-h",t.h); set("t-s",t.s); set("t-loginT",t.loginT); set("t-loginH",t.loginH);
   set("t-email",t.email); set("t-pass",t.pass); set("t-demo",t.demo);
-  set("tabTodayL",t.today); set("tabSlotsL",t.slots); set("t-todayT",t.todayT);
+  set("tabTodayL",t.dash); set("tabBookingsL",t.myBookings); set("tabSlotsL",t.slots); set("t-todayT",t.todayT);
+  set("t-bkTitle",t.bkTitle); set("t-bkHint",t.bkHint);
   set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
   set("t-slotsH",t.slotsH); set("t-day",t.day); set("t-busyH",t.busyH);
   set("tabKidsL",t.kids); set("t-kidsT",t.kidsT); set("t-kidsH",t.kidsH); set("t-searchL",t.searchL);
@@ -572,38 +664,8 @@ function paint(){
   const sb=document.getElementById("shareBtn");
   sb.textContent=t.share; sb.setAttribute("aria-label",t.share); sb.setAttribute("data-href", shareHref());
   const list=document.getElementById("list"); list.innerHTML="";
-  shown.forEach(b=>{
-    const row=document.createElement("div"); row.className="ap";
-    const st0=attOf(b.phone);
-    const att=document.createElement("button"); att.type="button"; att.className="att";
-    att.setAttribute("data-state", st0||"none");
-    att.setAttribute("aria-pressed", st0?"true":"false");
-    att.setAttribute("aria-label", b.name+": "+(st0==="came"?t.attCame:(st0==="no"?t.attNo:t.attNone)));
-    att.innerHTML='<span class="blank"></span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
-    att.onclick=function(ev){ ev.stopPropagation(); cycleAtt(b.phone); };
-    const main=document.createElement("div"); main.className="apmain";
-    const nm=document.createElement("b"); nm.className="apname"; nm.textContent=b.name;
-    const meta=document.createElement("div"); meta.className="apmeta";
-    const time=document.createElement("span"); time.className="aptime"; time.textContent=fmtRange(b.at,b.end);
-    const sep=document.createElement("i"); sep.className="apsep"; sep.textContent="\u00b7"; sep.setAttribute("aria-hidden","true");
-    const ph=document.createElement("span"); ph.className="apphone"; ph.textContent=b.phone;
-    meta.append(time,sep,ph);
-    main.append(nm,meta);
-    const delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="del";
-    delBtn.setAttribute("aria-label", t.delAria(b.name));
-    delBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg>';
-    delBtn.onclick=function(ev){ ev.stopPropagation(); askDelete(b.phone); };
-    const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
-    a.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(bookingMsg(b));
-    a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
-    const acts=document.createElement("div"); acts.className="apacts"; acts.append(a,delBtn);
-    row.append(att,main,acts);
-    row.tabIndex=0; row.setAttribute("role","button");
-    row.setAttribute("aria-label", b.name+", "+fmt(b.at));
-    row.onclick=(ev)=>{ if(ev.target.closest("a")) return; openPerson(b.phone,b.name); };
-    row.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(b.phone,b.name); } };
-    list.appendChild(row);
-  });
+  shown.forEach(b=>{ list.appendChild(appointmentRow(b,true)); });
+  renderBookings();
   renderSlotsPane();
   renderKids();
   renderLate();
@@ -1378,7 +1440,7 @@ document.getElementById("signIn").onclick=()=>{
     document.getElementById("loginErr").hidden=false;
   }
 };
-const TABS={tabToday:"paneToday",tabSlots:"paneSlots",tabKids:"paneKids",tabLate:"paneLate"};
+const TABS={tabToday:"paneToday",tabBookings:"paneBookings",tabSlots:"paneSlots",tabKids:"paneKids",tabLate:"paneLate"};
 function showTab(id){
   Object.keys(TABS).forEach(k=>{
     document.getElementById(k).classList.toggle("on",k===id);
