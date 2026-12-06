@@ -38,6 +38,13 @@
   .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
   .btn.small{padding:9px 13px;font-size:13px}
   .tabs{display:flex;gap:8px;margin:0 0 16px;background:#efe8dc;border-radius:12px;padding:5px}
+  .bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#fff;border-top:1px solid var(--line);padding:7px 6px calc(7px + env(safe-area-inset-bottom,0px));box-shadow:0 -3px 14px rgba(42,33,25,.07)}
+  .bnav-i{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:0;background:transparent;padding:5px 2px;border-radius:11px;color:#a49685;font-family:inherit;font-size:11px;font-weight:800;line-height:1.1;cursor:pointer;text-align:center}
+  .bnav-i svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;display:block}
+  .bnav-i .lbl{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .bnav-i.on{color:var(--accent)}
+  .bnav-i:active{background:#f7f1e7}
+  body{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
   .tab{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit}
   .tab.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(42,33,25,.09)}
   .stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
@@ -198,12 +205,12 @@
 
   <div id="app" hidden>
     <p class="hint" id="whoami" style="margin:0 0 10px"></p>
-    <div class="tabs">
-      <button class="tab on" id="tabToday">Today</button>
-      <button class="tab" id="tabSlots">My slots</button>
-      <button class="tab" id="tabKids">My children</button>
-      <button class="tab" id="tabLate">Late</button>
-    </div>
+    <nav class="bnav" id="bnav" aria-label="Sections">
+      <button class="bnav-i on" id="tabToday" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4M16 3v4M3 10.5h18"/><circle cx="12" cy="15.5" r="1.4" fill="currentColor" stroke="none"/></svg><span class="lbl" id="tabTodayL">Today</span></button>
+      <button class="bnav-i" id="tabSlots" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6"/><path d="M12 7.2v5.1l3.3 2"/></svg><span class="lbl" id="tabSlotsL">My slots</span></button>
+      <button class="bnav-i" id="tabKids" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.1"/><path d="M2.8 19.6c0-3.4 2.8-5.7 6.2-5.7s6.2 2.3 6.2 5.7"/><circle cx="17.4" cy="9.2" r="2.4"/><path d="M15.8 14.4c2.7.3 4.7 2.3 4.7 5"/></svg><span class="lbl" id="tabKidsL">My children</span></button>
+      <button class="bnav-i" id="tabLate" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3.2h10M7 20.8h10"/><path d="M8.4 3.2v2.6c0 2.3 3.6 4 3.6 6.2s-3.6 3.9-3.6 6.2v2.6M15.6 3.2v2.6c0 2.3-3.6 4-3.6 6.2s3.6 3.9 3.6 6.2v2.6"/></svg><span class="lbl" id="tabLateL">Late</span></button>
+    </nav>
     <div class="filterbar" id="filterBar" hidden>
       <span id="filterText"></span>
       <button class="btn ghost small" type="button" id="filterClear"></button>
@@ -487,14 +494,14 @@ function paint(){
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   set("t-h",t.h); set("t-s",t.s); set("t-loginT",t.loginT); set("t-loginH",t.loginH);
   set("t-email",t.email); set("t-pass",t.pass); set("t-demo",t.demo);
-  set("tabToday",t.today); set("tabSlots",t.slots); set("t-todayT",t.todayT);
+  set("tabTodayL",t.today); set("tabSlotsL",t.slots); set("t-todayT",t.todayT);
   set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
   set("t-slotsH",t.slotsH); set("t-day",t.day); set("t-busyH",t.busyH);
-  set("tabKids",t.kids); set("t-kidsT",t.kidsT); set("t-kidsH",t.kidsH); set("t-searchL",t.searchL);
+  set("tabKidsL",t.kids); set("t-kidsT",t.kidsT); set("t-kidsH",t.kidsH); set("t-searchL",t.searchL);
   const ks=document.getElementById("kidsSearch"); if(ks){ ks.placeholder=t.searchPh; if(ks.getAttribute("aria-label")!==t.searchPh) ks.setAttribute("aria-label",t.searchPh); }
   const ls=document.getElementById("lateSearch"); if(ls){ ls.placeholder=t.searchPh; if(ls.getAttribute("aria-label")!==t.searchPh) ls.setAttribute("aria-label",t.searchPh); }
   set("t-lateSearchL",t.searchL);
-  set("tabLate",t.late); set("t-lateT",t.lateT); set("t-lateH",t.lateH);
+  set("tabLateL",t.late); set("t-lateT",t.lateT); set("t-lateH",t.lateH);
   set("t-lgY",t.lgY); set("t-lgO",t.lgO); set("t-lgR",t.lgR);
   set("t-filterHint",t.filterHint);
   set("t-from",t.from); set("t-to",t.to); set("gen",t.create);
