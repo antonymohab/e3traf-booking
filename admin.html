@@ -168,6 +168,8 @@
   .chip.open{background:#dbeafe;border-color:#bfdbfe;color:#1e3a8a}
   .chip.bk{background:var(--accent);border-color:var(--accent);color:#fff}
   .chip.bk button{color:#fff;opacity:.85}
+  .gcalrow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px}
+  .gcalrow .hint{margin:0}
   [hidden]{display:none !important}
 </style>
 </head>
@@ -223,6 +225,10 @@
       <div class="card">
         <h2 id="t-slotsT">Open the slots</h2>
         <p class="hint" id="t-slotsH">Pick a day, then the hours you are free. The site splits them into 30-minute slots.</p>
+        <div class="gcalrow">
+          <button class="btn ghost small" id="gcalBtn" type="button"></button>
+          <span class="hint" id="gcalStatus"></span>
+        </div>
         <div id="calSlots"></div>
         <p class="hint" id="t-pickDayHint">Pick a day from the calendar.</p>
         <div id="dayBox" hidden>
@@ -366,6 +372,7 @@
     <p class="note" id="p-note"></p>
   </aside>
 
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script>
 /* Shared month calendar for the booking page and the abouna dashboard.
    MonthCal.render(root, state) where state = {
@@ -459,8 +466,8 @@
 </script>
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"شارك",bookedToday:"محجوز النهارده",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",gcalSignIn:"Connect Google Calendar",gcalOut:"Disconnect",gcalIn:function(e){return "Connected: "+e;},gcalDemo:"Showing stand-in events. Connect to read your real calendar.",gcalLoading:"Reading your calendar...",gcalErr:"Could not read your calendar. Try again.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",gcalSignIn:"اربط تقويم جوجل",gcalOut:"افصل",gcalIn:function(e){return "متوصل: "+e;},gcalDemo:"الأحداث دي تجريبية. اتوصل عشان تشوف تقويمك الحقيقي.",gcalLoading:"بيقرا تقويمك...",gcalErr:"مش قادر يقرا تقويمك. جرب تاني.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"شارك",bookedToday:"محجوز النهارده",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -596,6 +603,9 @@ const DEMO_CAL=[
 ];
 function wdOfKey(k){ const d=new Date(k+"T12:00:00"); return d.getDay(); }
 function calEventsFor(k){
+  if(GCAL.token && GCAL.events) return (GCAL.events[k]||[]).map(function(e){
+    return {from:e.from, to:e.to, name:e.name, allDay:e.allDay};
+  });
   const wd=wdOfKey(k);
   return DEMO_CAL.filter(function(e){ return e.wd===wd; }).map(function(e){
     return {from:e.from,to:e.to,name:(lang==="ar"?e.ar:e.en)};
@@ -612,6 +622,70 @@ function openSlotsFor(k){
   return out;
 }
 let adminDay=null, adminMonth=null;
+/* ---- Google Calendar (read-only, in his own browser) ---- */
+const GCAL={ cid:"134922705447-uj3vkspcvc9m5idbq10qs5t4dp351vvh.apps.googleusercontent.com",
+  scope:"https://www.googleapis.com/auth/calendar.readonly",
+  token:null, email:null, events:{}, busy:{}, err:false, loading:false, client:null };
+function gcalToken(){ return GCAL.token; }
+function gcalSignOut(){
+  try{ if(GCAL.token && window.google && google.accounts.oauth2) google.accounts.oauth2.revoke(GCAL.token, function(){}); }catch(e){}
+  GCAL.token=null; GCAL.email=null; GCAL.events={}; GCAL.busy={}; GCAL.err=false; GCAL.loading=false;
+  renderSlotsPane();
+}
+function gcalConnect(){
+  if(!window.google || !google.accounts.oauth2){ GCAL.err=true; renderSlotsPane(); return; }
+  if(!GCAL.client){
+    GCAL.client=google.accounts.oauth2.initTokenClient({
+      client_id:GCAL.cid,
+      scope:GCAL.scope,
+      callback:function(resp){
+        if(resp && resp.access_token){ GCAL.token=resp.access_token; gcalFetchAll(); }
+        else { GCAL.err=true; GCAL.loading=false; renderSlotsPane(); }
+      }
+    });
+  }
+  GCAL.err=false; GCAL.loading=true; renderSlotsPane();
+  GCAL.client.requestAccessToken();
+}
+function gcalMonthRange(){
+  const base=adminMonth||new Date();
+  const from=new Date(base.getFullYear(), base.getMonth()-1, 1);
+  const to=new Date(base.getFullYear(), base.getMonth()+2, 0);
+  return {from:from.toISOString(), to:to.toISOString()};
+}
+async function gcalFetchAll(){
+  GCAL.loading=true; GCAL.err=false; renderSlotsPane();
+  const r=gcalMonthRange();
+  try{
+    const h={Authorization:"Bearer "+GCAL.token};
+    const cr=await fetch("https://www.googleapis.com/calendar/v3/users/me/calendarList?maxResults=50",{headers:h});
+    if(!cr.ok) throw new Error("list "+cr.status);
+    const list=(await cr.json()).items||[];
+    const mine=list.filter(function(c){ return c.selected!==false && (c.accessRole==="owner"||c.accessRole==="writer"||c.accessRole==="reader"); }).slice(0,8);
+    const byDay={}, busy={};
+    for(const c of mine){
+      const u="https://www.googleapis.com/calendar/v3/calendars/"+encodeURIComponent(c.id)+"/events?singleEvents=true&orderBy=startTime&maxResults=250&timeMin="+encodeURIComponent(r.from)+"&timeMax="+encodeURIComponent(r.to);
+      const er=await fetch(u,{headers:h});
+      if(!er.ok) continue;
+      const evs=(await er.json()).items||[];
+      evs.forEach(function(ev){
+        if(ev.status==="cancelled") return;
+        const st=ev.start||{}, en=ev.end||{};
+        const startISO=st.dateTime||st.date, endISO=en.dateTime||en.date;
+        if(!startISO) return;
+        const day=startISO.slice(0,10);
+        const allDay=!!st.date;
+        const hhmm=function(iso){ const d=new Date(iso); const p=function(n){return String(n).padStart(2,"0");}; return p(d.getHours())+":"+p(d.getMinutes()); };
+        (byDay[day]=byDay[day]||[]).push({name:ev.summary||"(no title)", from: allDay?null:hhmm(startISO), to: allDay?null:hhmm(endISO), allDay:allDay});
+        busy[day]=true;
+      });
+    }
+    Object.keys(byDay).forEach(function(k){ byDay[k].sort(function(a,b){ return (a.from||"00:00").localeCompare(b.from||"00:00"); }); });
+    GCAL.events=byDay; GCAL.busy=busy; GCAL.loading=false;
+    try{ const ui=await (await fetch("https://www.googleapis.com/oauth2/v3/userinfo",{headers:{Authorization:"Bearer "+GCAL.token}})).json(); GCAL.email=ui.email||null; }catch(e){}
+  }catch(e){ GCAL.err=true; GCAL.loading=false; }
+  renderSlotsPane();
+}
 function renderSlotsPane(){
   const t=T[lang];
   const calEl=document.getElementById("calSlots"); if(!calEl) return;
@@ -623,13 +697,20 @@ function renderSlotsPane(){
     if(d.getMonth()!==adminMonth.getMonth()) continue;
     const k=isoKey(d);
     if(openSlotsFor(k).length) open[k]=true;
-    if(calEventsFor(k).length) busy[k]=true;
+    if((GCAL.token && GCAL.busy[k]) || (!GCAL.token && calEventsFor(k).length)) busy[k]=true;
   }
   MonthCal.render(calEl,{
     month:adminMonth, selected:adminDay, open:open, busy:busy, allowAll:true, lang:lang,
     onMonth:function(delta){ adminMonth=new Date(adminMonth.getFullYear(),adminMonth.getMonth()+delta,1); renderSlotsPane(); },
     onPick:function(k){ adminDay=k; renderSlotsPane(); }
   });
+  const gb=document.getElementById("gcalBtn"), gs=document.getElementById("gcalStatus");
+  gb.textContent = GCAL.token ? t.gcalOut : t.gcalSignIn;
+  gb.onclick = GCAL.token ? gcalSignOut : gcalConnect;
+  gs.textContent = GCAL.loading ? t.gcalLoading
+    : GCAL.err ? t.gcalErr
+    : GCAL.token ? t.gcalIn(GCAL.email||"Google Calendar")
+    : t.gcalDemo;
   document.getElementById("t-pickDayHint").hidden=!!adminDay;
   document.getElementById("dayBox").hidden=!adminDay;
   const setL=function(id,v){ const el=document.getElementById(id); if(el) el.textContent=v; };
@@ -648,7 +729,10 @@ function renderSlotsPane(){
       box.appendChild(c);
     });
   };
-  fill("calEvents", calEventsFor(adminDay).map(function(e){ return e.name+": "+fmt(e.from)+" \u2013 "+fmt(e.to); }), "ev", t.noCal);
+  fill("calEvents", calEventsFor(adminDay).map(function(e){
+    if(e.allDay || !e.from) return e.name;
+    return e.name+": "+fmt(e.from)+" \u2013 "+fmt(e.to);
+  }), "ev", t.noCal);
   fill("openSlots", openSlotsFor(adminDay).map(function(f){ return fmt(f)+" \u2013 "+fmt(addMin(f,30)); }), "open", t.noOpen);
   const todays=bookings.filter(function(b){ return adminDay===todayISO(); }).map(function(b){ return b.name+" \u00b7 "+fmt(b.at)+" \u2013 "+fmt(b.end); });
   fill("bookedSlots", todays, "bk", t.noBooked);
