@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ea">
+<title>Confession Booking</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#fffdf9; --ink:#2a2119; --muted:#7c6b58;
+    --accent:#7c1f2c; --soft:#f1e4e3; --gold:#b28a3f;
+    --line:#e9dfd0; --ok:#2f6b45; --radius:16px;
+    --shadow:0 1px 2px rgba(42,33,25,.06),0 10px 30px rgba(42,33,25,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:22px 16px 56px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+  .mark svg{width:22px;height:22px;fill:#fff}
+  h1{font-size:19px;margin:0;letter-spacing:.2px}
+  .sub{margin:2px 0 0;font-size:13px;color:var(--muted)}
+  .lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;flex:0 0 auto}
+  .lang:hover{border-color:var(--gold)}
+  .lead{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .lead p{margin:0;font-size:14.5px;color:#4a3c2e}
+  .sec{font-size:13px;margin:0 0 12px;color:var(--muted);font-weight:800;letter-spacing:.4px}
+  .daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+  .daycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);transition:.15s}
+  .daycard:hover:not([disabled]){border-color:var(--accent)}
+  .daycard[disabled]{cursor:not-allowed;opacity:.55}
+  .daycard b{display:block;font-size:15px;line-height:1.3}
+  .daycard span{display:block;font-size:12.5px;color:var(--muted)}
+  .daycard .pill{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--accent)}
+  .daycard .pill.full{background:#efe8dc;color:#a8998a}
+  .back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:14px}
+  .back:hover{border-color:var(--accent);color:var(--accent)}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:10px}
+  .slot{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink);transition:.15s;text-align:center;font-family:inherit;font-variant-numeric:tabular-nums}
+  .slot:hover:not([disabled]){border-color:var(--accent);color:var(--accent)}
+  .slot[disabled]{cursor:not-allowed;color:#b9ac9b;background:#f4efe6;border-style:dashed;font-weight:500}
+  .slot small{display:block;font-size:10.5px;font-weight:600;margin-top:2px;letter-spacing:.2px}
+  .slot.sel,.slot.sel:hover,.slot.sel:focus{background:#7c1f2c !important;border:1px solid #7c1f2c !important;color:#fff !important}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .panel h3{margin:0 0 4px;font-size:16px}
+  .panel .when{margin:0 0 16px;font-size:14px;color:var(--accent);font-weight:700}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;font-size:15px;color:var(--ink);font-family:inherit}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+  .field{margin-bottom:14px}
+  .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15.5px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}
+  .btn:hover{filter:brightness(1.06)}
+  .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+  .done{text-align:center}
+  .tick{width:56px;height:56px;border-radius:50%;background:#e8f2ea;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
+  .summary{background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0 16px;text-align:start}
+  .summary div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:5px 0}
+  .summary span:first-child{color:var(--muted)}
+  .summary span:last-child{font-weight:700}
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--muted)}
+  .pickwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .pickwrap .calcol{flex:1 1 300px;min-width:260px}
+  .pickwrap .timescol{flex:1 1 240px;min-width:220px}
+  .timescol h2{margin-top:0}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  [hidden]{display:none !important}
+  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
+      <div>
+        <h1 id="t-title">Confession Booking</h1>
+        <p class="sub" id="t-sub">Abouna Bishoy · 30 minutes</p>
+      </div>
+    </div>
+    <button class="lang" id="langBtn">العربية</button>
+  </header>
+
+  <div class="lead"><p id="t-lead">Pick a day, then the time that suits you. Each confession is 30 minutes.</p></div>
+
+  <section id="viewDays">
+    <h2 class="sec" id="t-pickDay">Pick a day</h2>
+    <div class="pickwrap">
+      <div class="calcol"><div id="cal"></div></div>
+      <div class="timescol">
+        <div id="viewTimes" hidden>
+          <h2 class="sec" id="dayTitle"></h2>
+          <div class="slots" id="slotList"></div>
+          <p class="note" id="t-takenNote">Grey times are already taken.</p>
+        </div>
+        <p class="hint" id="t-pickHint">Days in blue have open times.</p>
+      </div>
+    </div>
+  </section>
+
+  <form class="panel" id="form" hidden>
+    <span class="badge" id="t-demo">DEMO DATA</span>
+    <h3 id="t-formTitle">Your details</h3>
+    <p class="when" id="selWhen"></p>
+    <div class="field"><label id="t-lname" for="name">Name</label><input id="name" autocomplete="name" required></div>
+    <div class="field"><label id="t-lphone" for="phone">Mobile number</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></div>
+    <button class="btn" type="submit" id="t-confirm">Confirm booking</button>
+    <p class="note" id="t-priv">Your name and number are only seen by the abouna.</p>
+  </form>
+
+  <div class="panel done" id="done" hidden>
+    <div class="tick">✓</div>
+    <h3 id="t-doneTitle">Your confession is booked</h3>
+    <div class="summary" id="sum"></div>
+    <a class="btn" id="calBtn" target="_blank" rel="noopener" href="#">Add to my Google Calendar</a>
+    <p class="note" id="t-wa">We will send you the details on WhatsApp from 01281480010.</p>
+  </div>
+
+  <footer>
+    <span id="t-foot">Contact 01281480010</span> · <a href="admin.html" id="t-admin">Admin</a>
+  </footer>
+</div>
+<script src="cal.js"></script>
+<script>
+const ABOUNA = {en:"Abouna Bishoy", ar:"أبونا بيشوي"};
+const T = {
+  en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+};
+let lang = localStorage.getItem("e3traf_lang") || "en";
+let openDay = null;
+let calMonth = null;
+
+const RULES = [{d:5,from:[17,0],to:[20,0]},{d:0,from:[16,0],to:[18,0]},{d:2,from:[17,30],to:[19,30]}];
+const TZ = "Africa/Cairo";
+function cairoParts(d){
+  const p={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d).forEach(function(x){ if(x.type!=="literal") p[x.type]=x.value; });
+  return p;
+}
+function cairoOffsetMs(utcMs){
+  const p=cairoParts(new Date(utcMs));
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  return asUTC-utcMs;
+}
+function cairoInstant(y,m,d,hh,mm){
+  const guess=Date.UTC(y,m,d,hh,mm);
+  return new Date(guess-cairoOffsetMs(guess));
+}
+function cairoToday(){
+  const p=cairoParts(new Date());
+  return {y:+p.year,m:+p.month-1,d:+p.day};
+}
+function demoSlots(){
+  const out=[]; const base=cairoToday();
+  for(let i=0;i<21;i++){
+    const day=new Date(Date.UTC(base.y,base.m,base.d+i));
+    const y=day.getUTCFullYear(), mo=day.getUTCMonth(), da=day.getUTCDate();
+    const r=RULES.find(function(x){ return x.d===day.getUTCDay(); }); if(!r) continue;
+    for(let m=r.from[0]*60+r.from[1]; m+30<=r.to[0]*60+r.to[1]; m+=30){
+      out.push({start:cairoInstant(y,mo,da,Math.floor(m/60),m%60),taken:((i*7+m/30)%9===4)});
+    }
+  }
+  return out;
+}
+const fmtDay=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtWeekday=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",timeZone:TZ}).format(d);
+const fmtDate=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtTime=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:TZ}).format(d);
+const nf=(n)=>new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(n);
+const iso=(d)=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00"};
+const key=(d)=>{ const p=cairoParts(d); return p.year+"-"+p.month+"-"+p.day; };
+
+function daysMap(){
+  const map=new Map();
+  demoSlots().forEach(s=>{const k=key(s.start); if(!map.has(k)) map.set(k,{date:s.start,slots:[]}); map.get(k).slots.push(s);});
+  return [...map.values()];
+}
+
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t.title;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-title",t.title); set("t-sub",t.sub); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
+  set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
+  set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
+  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa);
+  set("t-foot",t.foot); set("t-admin",t.admin); set("t-demo",t.demo);
+  document.getElementById("langBtn").textContent=t.lang;
+
+  set("t-pickHint",t.pickHint);
+  const days=daysMap();
+  const open={};
+  days.forEach(function(d){ if(d.slots.some(function(s){ return !s.taken; })) open[key(d.date)]=true; });
+  if(!calMonth){ const first=days.length?days[0].date:new Date(); const cp=cairoParts(first); calMonth=new Date(cp.year, (+cp.month)-1, 1); }
+  MonthCal.render(document.getElementById("cal"),{
+    month:calMonth,
+    selected:openDay?key(openDay.date):null,
+    open:open,
+    lang:lang,
+    onMonth:function(delta){ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+delta,1); paint(); },
+    onPick:function(k){ const d=days.find(function(x){ return key(x.date)===k; }); if(d){ openDay=d; paint(); } }
+  });
+  if(openDay){ showTimes(); } else { document.getElementById("viewTimes").hidden=true; }
+}
+
+function showTimes(){
+  const t=T[lang];
+  document.getElementById("viewTimes").hidden=false;
+  document.getElementById("dayTitle").textContent=fmtDay(openDay.date);
+  const grid=document.getElementById("slotList"); grid.innerHTML="";
+  openDay.slots.forEach(s=>{
+    const b=document.createElement("button"); b.type="button"; b.className="slot";
+    b.appendChild(document.createTextNode(fmtTime(s.start)));
+    if(s.taken){ const sm=document.createElement("small"); sm.textContent=t.taken; b.appendChild(sm); }
+    b.disabled=s.taken;
+    b.onclick=()=>{
+      document.querySelectorAll(".slot").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel");
+      document.getElementById("selWhen").textContent=fmtDay(s.start)+" · "+fmtTime(s.start)+" · "+t.with+" "+ABOUNA[lang];
+      document.getElementById("form").hidden=false;
+      document.getElementById("done").hidden=true;
+      document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"});
+      document.getElementById("form").dataset.start=s.start.toISOString();
+    };
+    grid.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
+
+document.getElementById("form").onsubmit=(e)=>{
+  e.preventDefault();
+  const t=T[lang];
+  const start=new Date(document.getElementById("form").dataset.start);
+  const end=new Date(start.getTime()+30*60000);
+  document.getElementById("form").hidden=true;
+  const done=document.getElementById("done"); done.hidden=false;
+  const sum=document.getElementById("sum"); sum.innerHTML="";
+  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]]].forEach(pair=>{
+    const row=document.createElement("div"); const a=document.createElement("span"); a.textContent=pair[0];
+    const b=document.createElement("span"); b.textContent=pair[1]; row.append(a,b); sum.appendChild(row);
+  });
+  const url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Confession - 30 min")+"&dates="+iso(start)+"/"+iso(end)+"&details="+encodeURIComponent("30 minutes.")+"&ctz=Africa/Cairo";
+  document.getElementById("calBtn").href=url;
+  done.scrollIntoView({behavior:"smooth",block:"center"});
+};
+paint();
+</script>
+</body>
+</html>
