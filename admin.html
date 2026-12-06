@@ -78,6 +78,10 @@
   .p-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .avatar{width:64px;height:64px;flex:0 0 auto;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px;border:1px solid var(--line);overflow:hidden}
   .avatar img{width:100%;height:100%;object-fit:cover}
+  .p-photo{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:104px}
+  .p-photo-ctl{display:flex;flex-direction:column;gap:5px;width:100%}
+  .p-photo-ctl .btn{width:100%;padding:5px 6px;font-size:11.5px;text-align:center}
+  #p-avatar{cursor:pointer}
   .p-rows{margin:16px 0 0;border-top:1px solid var(--line)}
   .prow{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
   .prow dt{flex:0 0 42%;color:var(--muted);font-size:12.5px;font-weight:800;margin:0}
@@ -206,8 +210,15 @@
           <a class="btn small" id="p-wa" href="#" target="_blank" rel="noopener"></a>
         </div>
       </div>
-      <div class="avatar" id="p-avatar"></div>
+      <div class="p-photo">
+        <div class="avatar" id="p-avatar" role="button" tabindex="0"></div>
+        <div class="p-photo-ctl">
+          <button class="btn ghost small" id="photoBtn" type="button"></button>
+          <button class="btn ghost small" id="photoDel" type="button" hidden></button>
+        </div>
+      </div>
     </div>
+    <input type="file" id="f-photo" accept="image/*" capture="environment" hidden>
     <dl class="p-rows" id="p-rows"></dl>
     <h3 class="p-sec" id="t-spirit">Spiritual life</h3>
     <dl class="p-rows" id="p-srows"></dl>
@@ -253,8 +264,8 @@
 
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -367,8 +378,37 @@ function renderLate(){
   });
   document.getElementById("lateNote").textContent=t.demoNote;
 }
-const BIBLE = { old: [{k:"gen",ar:"التكوين",en:"Genesis"},{k:"exo",ar:"الخروج",en:"Exodus"},{k:"lev",ar:"اللاويين",en:"Leviticus"},{k:"num",ar:"العدد",en:"Numbers"},{k:"deu",ar:"التثنية",en:"Deuteronomy"},{k:"jos",ar:"يشوع",en:"Joshua"},{k:"jdg",ar:"القضاة",en:"Judges"},{k:"rut",ar:"راعوث",en:"Ruth"},{k:"1sa",ar:"صموئيل الأول",en:"1 Samuel"},{k:"2sa",ar:"صموئيل الثاني",en:"2 Samuel"},{k:"1ki",ar:"الملوك الأول",en:"1 Kings"},{k:"2ki",ar:"الملوك الثاني",en:"2 Kings"},{k:"1ch",ar:"أخبار الأيام الأول",en:"1 Chronicles"},{k:"2ch",ar:"أخبار الأيام الثاني",en:"2 Chronicles"},{k:"ezr",ar:"عزرا",en:"Ezra"},{k:"neh",ar:"نحميا",en:"Nehemiah"},{k:"est",ar:"أستير",en:"Esther"},{k:"job",ar:"أيوب",en:"Job"},{k:"psa",ar:"المزامير",en:"Psalms"},{k:"pro",ar:"الأمثال",en:"Proverbs"},{k:"ecc",ar:"الجامعة",en:"Ecclesiastes"},{k:"sng",ar:"نشيد الأناشيد",en:"Song of Songs"},{k:"isa",ar:"إشعياء",en:"Isaiah"},{k:"jer",ar:"إرميا",en:"Jeremiah"},{k:"lam",ar:"مراثي إرميا",en:"Lamentations"},{k:"ezk",ar:"حزقيال",en:"Ezekiel"},{k:"dan",ar:"دانيال",en:"Daniel"},{k:"hos",ar:"هوشع",en:"Hosea"},{k:"jol",ar:"يوئيل",en:"Joel"},{k:"amo",ar:"عاموس",en:"Amos"},{k:"oba",ar:"عوبديا",en:"Obadiah"},{k:"jon",ar:"يونان",en:"Jonah"},{k:"mic",ar:"ميخا",en:"Micah"},{k:"nam",ar:"ناحوم",en:"Nahum"},{k:"hab",ar:"حبقوق",en:"Habakkuk"},{k:"zep",ar:"صفنيا",en:"Zephaniah"},{k:"hag",ar:"حجي",en:"Haggai"},{k:"zec",ar:"زكريا",en:"Zechariah"},{k:"mal",ar:"ملاخي",en:"Malachi"}], new: [{k:"mat",ar:"متى",en:"Matthew"},{k:"mrk",ar:"مرقس",en:"Mark"},{k:"luk",ar:"لوقا",en:"Luke"},{k:"jhn",ar:"يوحنا",en:"John"},{k:"act",ar:"أعمال الرسل",en:"Acts"},{k:"rom",ar:"رومية",en:"Romans"},{k:"1co",ar:"كورنثوس الأولى",en:"1 Corinthians"},{k:"2co",ar:"كورنثوس الثانية",en:"2 Corinthians"},{k:"gal",ar:"غلاطية",en:"Galatians"},{k:"eph",ar:"أفسس",en:"Ephesians"},{k:"php",ar:"فيلبي",en:"Philippians"},{k:"col",ar:"كولوسي",en:"Colossians"},{k:"1th",ar:"تسالونيكي الأولى",en:"1 Thessalonians"},{k:"2th",ar:"تسالونيكي الثانية",en:"2 Thessalonians"},{k:"1ti",ar:"تيموثاوس الأولى",en:"1 Timothy"},{k:"2ti",ar:"تيموثاوس الثانية",en:"2 Timothy"},{k:"tit",ar:"تيطس",en:"Titus"},{k:"phm",ar:"فليمون",en:"Philemon"},{k:"heb",ar:"العبرانيين",en:"Hebrews"},{k:"jas",ar:"يعقوب",en:"James"},{k:"1pe",ar:"بطرس الأولى",en:"1 Peter"},{k:"2pe",ar:"بطرس الثانية",en:"2 Peter"},{k:"1jn",ar:"يوحنا الأولى",en:"1 John"},{k:"2jn",ar:"يوحنا الثانية",en:"2 John"},{k:"3jn",ar:"يوحنا الثالثة",en:"3 John"},{k:"jud",ar:"يهوذا",en:"Jude"},{k:"rev",ar:"الرؤيا",en:"Revelation"}] };
+const BIBLE = { old: [{k:"gen",ar:"التكوين",en:"Genesis"},{k:"exo",ar:"الخروج",en:"Exodus"},{k:"lev",ar:"اللاويين",en:"Leviticus"},{k:"num",ar:"العدد",en:"Numbers"},{k:"deu",ar:"التثنية",en:"Deuteronomy"},{k:"jos",ar:"يشوع",en:"Joshua"},{k:"jdg",ar:"القضاة",en:"Judges"},{k:"rut",ar:"راعوث",en:"Ruth"},{k:"1sa",ar:"صموئيل الأول",en:"1 Samuel"},{k:"2sa",ar:"صموئيل الثاني",en:"2 Samuel"},{k:"1ki",ar:"الملوك الأول",en:"1 Kings"},{k:"2ki",ar:"الملوك الثاني",en:"2 Kings"},{k:"1ch",ar:"أخبار الأيام الأول",en:"1 Chronicles"},{k:"2ch",ar:"أخبار الأيام الثاني",en:"2 Chronicles"},{k:"ezr",ar:"عزرا",en:"Ezra"},{k:"neh",ar:"نحميا",en:"Nehemiah"},{k:"tob",ar:"طوبيا",en:"Tobit"},{k:"jdt",ar:"يهوديت",en:"Judith"},{k:"est",ar:"أستير + التتمة",en:"Esther"},{k:"job",ar:"أيوب",en:"Job"},{k:"psa",ar:"المزامير + مز 151",en:"Psalms"},{k:"pro",ar:"الأمثال",en:"Proverbs"},{k:"ecc",ar:"الجامعة",en:"Ecclesiastes"},{k:"sng",ar:"نشيد الأناشيد",en:"Song of Songs"},{k:"wis",ar:"الحكمة",en:"Wisdom"},{k:"sir",ar:"يشوع بن سيراخ",en:"Sirach"},{k:"isa",ar:"إشعياء",en:"Isaiah"},{k:"jer",ar:"إرميا",en:"Jeremiah"},{k:"lam",ar:"مراثي إرميا",en:"Lamentations"},{k:"bar",ar:"باروخ",en:"Baruch"},{k:"ezk",ar:"حزقيال",en:"Ezekiel"},{k:"dan",ar:"دانيال + التتمة",en:"Daniel"},{k:"hos",ar:"هوشع",en:"Hosea"},{k:"jol",ar:"يوئيل",en:"Joel"},{k:"amo",ar:"عاموس",en:"Amos"},{k:"oba",ar:"عوبديا",en:"Obadiah"},{k:"jon",ar:"يونان",en:"Jonah"},{k:"mic",ar:"ميخا",en:"Micah"},{k:"nam",ar:"ناحوم",en:"Nahum"},{k:"hab",ar:"حبقوق",en:"Habakkuk"},{k:"zep",ar:"صفنيا",en:"Zephaniah"},{k:"hag",ar:"حجي",en:"Haggai"},{k:"zec",ar:"زكريا",en:"Zechariah"},{k:"mal",ar:"ملاخي",en:"Malachi"},{k:"1ma",ar:"المكابيين الأول",en:"1 Maccabees"},{k:"2ma",ar:"المكابيين الثاني",en:"2 Maccabees"}], new: [{k:"mat",ar:"متى",en:"Matthew"},{k:"mrk",ar:"مرقس",en:"Mark"},{k:"luk",ar:"لوقا",en:"Luke"},{k:"jhn",ar:"يوحنا",en:"John"},{k:"act",ar:"أعمال الرسل",en:"Acts"},{k:"rom",ar:"رومية",en:"Romans"},{k:"1co",ar:"كورنثوس الأولى",en:"1 Corinthians"},{k:"2co",ar:"كورنثوس الثانية",en:"2 Corinthians"},{k:"gal",ar:"غلاطية",en:"Galatians"},{k:"eph",ar:"أفسس",en:"Ephesians"},{k:"php",ar:"فيلبي",en:"Philippians"},{k:"col",ar:"كولوسي",en:"Colossians"},{k:"1th",ar:"تسالونيكي الأولى",en:"1 Thessalonians"},{k:"2th",ar:"تسالونيكي الثانية",en:"2 Thessalonians"},{k:"1ti",ar:"تيموثاوس الأولى",en:"1 Timothy"},{k:"2ti",ar:"تيموثاوس الثانية",en:"2 Timothy"},{k:"tit",ar:"تيطس",en:"Titus"},{k:"phm",ar:"فليمون",en:"Philemon"},{k:"heb",ar:"العبرانيين",en:"Hebrews"},{k:"jas",ar:"يعقوب",en:"James"},{k:"1pe",ar:"بطرس الأولى",en:"1 Peter"},{k:"2pe",ar:"بطرس الثانية",en:"2 Peter"},{k:"1jn",ar:"يوحنا الأولى",en:"1 John"},{k:"2jn",ar:"يوحنا الثانية",en:"2 John"},{k:"3jn",ar:"يوحنا الثالثة",en:"3 John"},{k:"jud",ar:"يهوذا",en:"Jude"},{k:"rev",ar:"الرؤيا",en:"Revelation"}] };
+let CUSTOM_SVC=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_svc")||"[]"); }catch(e){ return []; } })();
+function saveCustomSvc(){ try{ localStorage.setItem("e3traf_svc", JSON.stringify(CUSTOM_SVC)); }catch(e){} }
+function allServices(){ return SERVICES.concat(CUSTOM_SVC.map(function(x){ return {k:x.k, ar:x.name, en:x.name}; })); }
+function addCustomSvc(name){
+  name=(name||"").trim(); if(!name) return "";
+  const ex=CUSTOM_SVC.find(function(x){ return x.name===name; });
+  if(ex) return ex.k;
+  const k="c"+Date.now().toString(36);
+  CUSTOM_SVC.push({k:k,name:name}); saveCustomSvc();
+  return k;
+}
 const SERVICES = [{k:"sunday_school",ar:"خدمة مدارس الأحد",en:"Sunday school"},{k:"bible_study",ar:"درس كتاب",en:"Bible study"},{k:"hymns",ar:"درس ألحان",en:"Hymns class"},{k:"scouts",ar:"كشافة",en:"Scouts"},{k:"matthew25",ar:"خدمة متى 25",en:"Matthew 25 service"},{k:"youssef",ar:"خدمة يوسف النجار",en:"St Joseph service"},{k:"other",ar:"أخرى",en:"Other"}];
+const PHOTOS=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_photos")||"{}"); }catch(e){ return {}; } })();
+function savePhotos(){ try{ localStorage.setItem("e3traf_photos", JSON.stringify(PHOTOS)); }catch(e){} }
+Object.keys(PHOTOS).forEach(function(ph){ if(people[ph]) people[ph].photo=PHOTOS[ph]; });
+function cropToDataURL(file, cb){
+  const rd=new FileReader();
+  rd.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const S=256, cv=document.createElement("canvas"); cv.width=S; cv.height=S;
+      const ctx=cv.getContext("2d");
+      const m=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+      cb(cv.toDataURL("image/jpeg",0.85));
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
 function waNum(ph){
   const d=(ph||"").replace(/\D/g,"");
   if(!d) return "";
@@ -391,8 +431,9 @@ function bibleText(p){
 function serviceName(sv){
   if(!sv || !sv.key) return "";
   if(sv.key==="other") return (sv.name||"").trim() || T[lang].other;
-  const row=SERVICES.find(x=>x.k===sv.key);
-  return row ? (lang==="ar"?row.ar:row.en) : "";
+  const row=allServices().find(x=>x.k===sv.key);
+  if(row) return lang==="ar"?row.ar:row.en;
+  return (sv.name||"").trim();
 }
 function servicesText(p){
   const list=p.services;
@@ -442,22 +483,44 @@ function fillBiblePickers(p){
   fillBookSelect(b.t||"", b.book||"");
   document.getElementById("f-chapter").value=b.ch||"";
 }
+function fillSvcSelect(sel, selected){
+  const t=T[lang];
+  sel.innerHTML="";
+  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
+  allServices().forEach(function(x){ const o=document.createElement("option"); o.value=x.k; o.textContent=(lang==="ar"?x.ar:x.en); sel.appendChild(o); });
+  const nw=document.createElement("option"); nw.value="__new"; nw.textContent="+ "+t.newService; sel.appendChild(nw);
+  sel.value=selected||"";
+}
 function svcRow(item){
   const t=T[lang];
   const row=document.createElement("div"); row.className="svc-row";
   const sel=document.createElement("select"); sel.className="svc-key";
-  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
-  SERVICES.forEach(x=>{ const o=document.createElement("option"); o.value=x.k; o.textContent=(lang==="ar"?x.ar:x.en); sel.appendChild(o); });
-  sel.value=(item&&item.key)||"";
+  fillSvcSelect(sel, (item&&item.key)||"");
   const nm=document.createElement("input"); nm.type="text"; nm.className="svc-name";
-  nm.placeholder=t.otherName; nm.value=(item&&item.name)||""; nm.hidden = sel.value!=="other";
+  nm.placeholder=t.otherName; nm.value=(item&&item.name)||"";
   const nt=document.createElement("input"); nt.type="text"; nt.className="svc-note";
   nt.placeholder=t.notePh; nt.value=(item&&item.note)||"";
   const x=document.createElement("button"); x.type="button"; x.className="svc-x";
   x.textContent="\u00d7"; x.setAttribute("aria-label",t.remove);
-  x.onclick=()=>{ row.remove(); };
-  const syncOther=()=>{ const o=sel.value==="other"; nm.hidden=!o; row.classList.toggle("has-other",o); };
-  sel.onchange=syncOther; syncOther();
+  x.onclick=function(){ row.remove(); };
+  const syncName=function(){
+    const k=sel.value;
+    const show=(k==="other"||k==="__new");
+    nm.hidden=!show; row.classList.toggle("has-other",show);
+    nm.placeholder=(k==="__new")?t.newServiceName:t.otherName;
+    if(k==="__new"){ nm.value=""; nm.focus(); }
+  };
+  const commitNew=function(){
+    if(sel.value!=="__new") return;
+    const name=(nm.value||"").trim();
+    if(!name) return;
+    const k=addCustomSvc(name);
+    fillSvcSelect(sel,k);
+    row.classList.remove("has-other"); nm.hidden=true; nm.value="";
+  };
+  nm.onblur=commitNew;
+  nm.onkeydown=function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); commitNew(); } };
+  sel.onchange=syncName; syncName();
   row.append(sel,nm,nt,x);
   return row;
 }
@@ -470,12 +533,22 @@ function renderServiceRows(list){
 function fillServicePicker(p){ renderServiceRows(p.services||[]); }
 function readServiceRows(){
   const out=[];
-  document.querySelectorAll("#svc-rows .svc-row").forEach(row=>{
-    const k=row.querySelector(".svc-key").value;
+  document.querySelectorAll("#svc-rows .svc-row").forEach(function(row){
+    const sel=row.querySelector(".svc-key");
+    const nm=row.querySelector(".svc-name");
+    const nt=row.querySelector(".svc-note");
+    let k=sel.value;
+    if(k==="__new"){
+      const typed=(nm.value||"").trim();
+      if(!typed) return;
+      k=addCustomSvc(typed);
+    }
     if(!k) return;
-    const nm=row.querySelector(".svc-name").value.trim();
-    const nt=row.querySelector(".svc-note").value.trim();
-    out.push({key:k, name:(k==="other"?nm:""), note:nt});
+    const note=(nt.value||"").trim();
+    let name="";
+    if(k==="other") name=(nm.value||"").trim();
+    else if(k.indexOf("c")===0) name=(allServices().find(function(x){ return x.k===k; })||{}).ar||"";
+    out.push({key:k, name:name, note:note});
   });
   return out;
 }
@@ -499,6 +572,9 @@ function paintSheet(){
   const av=document.getElementById("p-avatar"); av.innerHTML="";
   if(p.photo){ const img=document.createElement("img"); img.src=p.photo; img.alt=""; av.appendChild(img); }
   else av.textContent=initials(name);
+  document.getElementById("photoBtn").textContent=p.photo?t.changePhoto:t.photo;
+  const pdel=document.getElementById("photoDel"); pdel.textContent=t.remove; pdel.hidden=!p.photo;
+  av.setAttribute("aria-label",t.photo);
   const call=document.getElementById("p-call"); call.textContent=t.call; call.href="tel:"+openPhone;
   const wa=document.getElementById("p-wa");
   wa.hidden=!b;
@@ -562,6 +638,28 @@ function closeSheet(){
   document.getElementById("sheet").hidden=true;
   document.getElementById("p-form").hidden=true;
 }
+const photoInput=document.getElementById("f-photo");
+function pickPhoto(){ if(openPhone) photoInput.click(); }
+document.getElementById("photoBtn").onclick=pickPhoto;
+document.getElementById("p-avatar").onclick=pickPhoto;
+document.getElementById("p-avatar").onkeydown=function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pickPhoto(); } };
+photoInput.onchange=function(){
+  const f=photoInput.files&&photoInput.files[0];
+  photoInput.value="";
+  if(!f||!openPhone) return;
+  const ph=openPhone;
+  cropToDataURL(f,function(data){
+    if(!people[ph]) people[ph]={status:null,org:null,major:null,hobbies:null,communion:"",bible:null,books:"",services:null,visits:[]};
+    people[ph].photo=data; PHOTOS[ph]=data; savePhotos();
+    if(openPhone===ph) paintSheet();
+  });
+};
+document.getElementById("photoDel").onclick=function(){
+  if(!openPhone) return;
+  const ph=openPhone;
+  if(people[ph]) delete people[ph].photo;
+  delete PHOTOS[ph]; savePhotos(); paintSheet();
+};
 document.getElementById("sheetClose").onclick=closeSheet;
 document.getElementById("backdrop").onclick=closeSheet;
 document.addEventListener("keydown",(ev)=>{ if(ev.key==="Escape" && openPhone) closeSheet(); });
