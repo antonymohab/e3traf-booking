@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ea">
+<title>Cancel a confession</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#fffdf9; --ink:#2a2119; --muted:#7c6b58;
+    --accent:#7c1f2c; --soft:#f1e4e3; --gold:#b28a3f;
+    --line:#e9dfd0; --ok:#2f6b45; --danger:#b3261e; --radius:16px;
+    --shadow:0 1px 2px rgba(42,33,25,.06),0 10px 30px rgba(42,33,25,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:520px;margin:0 auto;padding:22px 16px 48px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 18px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+  .mark svg{width:22px;height:22px;fill:#fff}
+  h1{font-size:18px;margin:0}
+  .sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;font-family:inherit;flex:0 0 auto}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:20px}
+  .panel h2{margin:0 0 6px;font-size:17px}
+  .panel p{margin:0 0 14px;font-size:14px;color:#4a3c2e}
+  .when{background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:0 0 16px}
+  .when div{display:flex;justify-content:space-between;gap:12px;font-size:14px;padding:4px 0}
+  .when span:first-child{color:var(--muted)}
+  .when span:last-child{font-weight:700}
+  .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15.5px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}
+  .btn.danger{background:var(--danger)}
+  .btn.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:10px}
+  .btn.wa{background:#eaf7ef;color:#1f6b3f;border:1px solid #d3ebdc;margin-top:10px}
+  .note{font-size:12.5px;color:var(--muted);margin:14px 0 0}
+  .tick{width:54px;height:54px;border-radius:50%;background:#e8f2ea;color:var(--ok);display:grid;place-items:center;margin:0 0 12px;font-size:26px}
+  .warn{width:54px;height:54px;border-radius:50%;background:#fbe0de;color:var(--danger);display:grid;place-items:center;margin:0 0 12px;font-size:26px}
+  footer{margin-top:22px;text-align:center;font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--muted)}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
+      <div><h1 id="t-h">Cancel a confession</h1><p class="sub" id="t-sub">Abouna Bishoy · 30 minutes</p></div>
+    </div>
+    <button class="lang" id="langBtn" type="button">العربية</button>
+  </header>
+
+  <div class="panel" id="ask">
+    <h2 id="t-askT">Cancel this confession?</h2>
+    <p id="t-askH">The time goes back to being free for someone else.</p>
+    <div class="when">
+      <div><span id="t-dayL">Day</span><span id="v-day">—</span></div>
+      <div><span id="t-timeL">Time</span><span id="v-time">—</span></div>
+      <div><span id="t-refL">Reference</span><span id="v-ref">—</span></div>
+    </div>
+    <button class="btn danger" id="yes" type="button">Yes, cancel it</button>
+    <a class="btn ghost" id="no" href="index.html">Keep it</a>
+    <p class="note" id="t-demoNote"></p>
+  </div>
+
+  <div class="panel" id="done" hidden>
+    <div class="tick">✓</div>
+    <h2 id="t-doneT">Your confession is cancelled</h2>
+    <p id="t-doneH">The time is free again for someone else.</p>
+    <div class="when">
+      <div><span id="t-dayL2">Day</span><span id="v-day2">—</span></div>
+      <div><span id="t-timeL2">Time</span><span id="v-time2">—</span></div>
+      <div><span id="t-refL2">Reference</span><span id="v-ref2">—</span></div>
+    </div>
+    <a class="btn wa" id="waBtn" target="_blank" rel="noopener">Tell Abouna on WhatsApp</a>
+    <a class="btn ghost" id="backBtn" href="index.html">Back to the booking page</a>
+    <p class="note" id="t-demoNote2"></p>
+  </div>
+
+  <div class="panel" id="bad" hidden>
+    <div class="warn">!</div>
+    <h2 id="t-badT">This link is not valid</h2>
+    <p id="t-badH">Open the link from your WhatsApp message, or book again.</p>
+    <a class="btn" id="badBtn" href="index.html">Back to the booking page</a>
+  </div>
+
+  <footer><a id="footLink" href="https://wa.me/201281480010" target="_blank" rel="noopener"><span id="t-foot">Contact 01281480010</span></a></footer>
+</div>
+
+<script>
+const TZ="Africa/Cairo", CONTACT="01281480010";
+const SITE="https://antonymohab.github.io/e3traf-booking/";
+const qs=new URLSearchParams(location.search);
+let lang=qs.get("lang")||localStorage.getItem("e3traf_lang")||"en";
+if(lang!=="ar") lang="en";
+
+const T={
+  en:{h:"Cancel a confession",sub:"Abouna Bishoy · 30 minutes",askT:"Cancel this confession?",askH:"The time goes back to being free for someone else.",
+      dayL:"Day",timeL:"Time",refL:"Reference",yes:"Yes, cancel it",no:"Keep it",
+      doneT:"Your confession is cancelled",doneH:"The time is free again for someone else.",
+      badT:"This link is not valid",badH:"Open the link from your WhatsApp message, or book again.",
+      back:"Back to the booking page",tell:"Tell Abouna on WhatsApp",foot:"Contact 01281480010",lang:"العربية",
+      demoNote:"Demo only: bookings are not stored on a server yet, so this page cannot free the time on Abouna's dashboard by itself. Tap WhatsApp so he knows.",
+      demoNote2:"Demo only: nothing was removed from Abouna's dashboard. The WhatsApp message is how he finds out until bookings are stored on a server.",
+      waMsg:function(when,ref){return "Hello Abouna, I want to cancel my confession on "+when+" (reference "+ref+"). Thank you.";}},
+  ar:{h:"إلغاء اعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",askT:"تحب تلغي الاعتراف ده؟",askH:"الميعاد هيرجع فاضي تاني لحد تاني.",
+      dayL:"اليوم",timeL:"الساعة",refL:"الرقم المرجعي",yes:"أيوه، الغيه",no:"سيبه",
+      doneT:"تم إلغاء الاعتراف",doneH:"الميعاد رجع فاضي تاني.",
+      badT:"اللينك ده مش صحيح",badH:"افتح اللينك اللي في رسالة الواتساب، أو احجز تاني.",
+      back:"رجوع لصفحة الحجز",tell:"قول لأبونا على واتساب",foot:"للتواصل 01281480010",lang:"English",
+      demoNote:"تجريبي: الحجوزات لسه مش متسجلة على سيرفر، فالصفحة دي لوحدها مش هتقدر تفضي الميعاد في لوحة أبونا. اضغط واتساب عشان يعرف.",
+      demoNote2:"تجريبي: مفيش حاجة اتشالت من لوحة أبونا. رسالة الواتساب هي اللي هتعرفه لحد ما الحجوزات تتسجل على سيرفر.",
+      waMsg:function(when,ref){return "أهلاً أبونا، عايز ألغي اعترافي يوم "+when+" (الرقم المرجعي "+ref+"). شكراً.";}}
+};
+
+function waNum(ph){ const d=(ph||"").replace(/\D/g,""); if(!d) return ""; if(d.startsWith("00")) return d.slice(2); if(d.startsWith("20")) return d; if(d.startsWith("0")) return "2"+d; return d; }
+
+const REF=(qs.get("ref")||"").trim();
+const D=(qs.get("d")||"").trim();
+const S=(qs.get("s")||"").trim();
+const E=(qs.get("e")||"").trim();
+const ok = /^[a-z0-9]{4,16}$/.test(REF) && /^\d{4}-\d{2}-\d{2}$/.test(D) && /^\d{4}$/.test(S) && /^\d{4}$/.test(E);
+
+function wall(hhmm){
+  const h=+hhmm.slice(0,2), m=+hhmm.slice(2,4);
+  const dt=new Date(Date.UTC(2000,0,1,h,m));
+  return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:"UTC"}).format(dt);
+}
+function dayLabel(iso){
+  const dt=new Date(iso+"T12:00:00Z");
+  return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"UTC"}).format(dt);
+}
+function whenText(){
+  if(!ok) return "";
+  return dayLabel(D)+", "+wall(S)+" \u2013 "+wall(E);
+}
+
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang;
+  document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-h",t.h); set("t-sub",t.sub); set("t-askT",t.askT); set("t-askH",t.askH);
+  set("t-dayL",t.dayL); set("t-timeL",t.timeL); set("t-refL",t.refL);
+  set("t-dayL2",t.dayL); set("t-timeL2",t.timeL); set("t-refL2",t.refL);
+  set("t-doneT",t.doneT); set("t-doneH",t.doneH); set("t-badT",t.badT); set("t-badH",t.badH);
+  set("t-demoNote",t.demoNote); set("t-demoNote2",t.demoNote2);
+  set("t-foot",t.foot);
+  document.getElementById("yes").textContent=t.yes;
+  document.getElementById("no").textContent=t.no;
+  document.getElementById("backBtn").textContent=t.back;
+  document.getElementById("badBtn").textContent=t.back;
+  document.getElementById("langBtn").textContent=t.lang;
+  const day=ok?dayLabel(D):"\u2014";
+  const time=ok?(wall(S)+" \u2013 "+wall(E)):"\u2014";
+  const ref=ok?REF.toUpperCase():"\u2014";
+  set("v-day",day); set("v-time",time); set("v-ref",ref);
+  set("v-day2",day); set("v-time2",time); set("v-ref2",ref);
+  const wa=document.getElementById("waBtn");
+  wa.textContent=t.tell;
+  wa.href="https://wa.me/"+waNum(CONTACT)+"?text="+encodeURIComponent(t.waMsg(whenText(),REF.toUpperCase()));
+  document.getElementById("no").href=SITE;
+  document.getElementById("backBtn").href=SITE;
+  document.getElementById("badBtn").href=SITE;
+  document.getElementById("ask").hidden = !ok || cancelled();
+  document.getElementById("done").hidden = !ok || !cancelled();
+  document.getElementById("bad").hidden = ok;
+}
+
+function cancelled(){
+  try{ return (JSON.parse(localStorage.getItem("e3traf_cancel")||"[]")||[]).indexOf(REF)>=0; }catch(e){ return false; }
+}
+function markCancelled(){
+  try{ const a=JSON.parse(localStorage.getItem("e3traf_cancel")||"[]")||[]; if(a.indexOf(REF)<0) a.push(REF); localStorage.setItem("e3traf_cancel",JSON.stringify(a)); }catch(e){}
+}
+
+document.getElementById("yes").onclick=function(){ markCancelled(); paint(); window.scrollTo({top:0,behavior:"smooth"}); };
+document.getElementById("langBtn").onclick=function(){ lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); };
+paint();
+</script>
+</body>
+</html>
