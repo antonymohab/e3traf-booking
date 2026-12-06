@@ -66,6 +66,11 @@
   .summary span:last-child{font-weight:700}
   footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
   footer a{color:var(--muted)}
+  .pickwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .pickwrap .calcol{flex:1 1 300px;min-width:260px}
+  .pickwrap .timescol{flex:1 1 240px;min-width:220px}
+  .timescol h2{margin-top:0}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
   [hidden]{display:none !important}
   .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
 </style>
@@ -86,15 +91,18 @@
   <div class="lead"><p id="t-lead">Pick a day, then the time that suits you. Each confession is 30 minutes.</p></div>
 
   <section id="viewDays">
-    <h2 class="sec" id="t-pickDay">Available days</h2>
-    <div class="daygrid" id="dayList"></div>
-  </section>
-
-  <section id="viewTimes" hidden>
-    <button class="back" id="backBtn">← All days</button>
-    <h2 class="sec" id="dayTitle"></h2>
-    <div class="slots" id="slotList"></div>
-    <p class="note" id="t-takenNote">Grey times are already taken.</p>
+    <h2 class="sec" id="t-pickDay">Pick a day</h2>
+    <div class="pickwrap">
+      <div class="calcol"><div id="cal"></div></div>
+      <div class="timescol">
+        <div id="viewTimes" hidden>
+          <h2 class="sec" id="dayTitle"></h2>
+          <div class="slots" id="slotList"></div>
+          <p class="note" id="t-takenNote">Grey times are already taken.</p>
+        </div>
+        <p class="hint" id="t-pickHint">Days in blue have open times.</p>
+      </div>
+    </div>
   </section>
 
   <form class="panel" id="form" hidden>
@@ -120,34 +128,145 @@
   </footer>
 </div>
 <script>
+/* Shared month calendar for the booking page and the abouna dashboard.
+   MonthCal.render(root, state) where state = {
+     month: Date (any day in the month shown),
+     selected: "YYYY-MM-DD" | null,
+     open: {"YYYY-MM-DD": true},      days with free slots (light blue, clickable)
+     busy: {"YYYY-MM-DD": true},      days with calendar blocks (small underline)
+     allowAll: true,                  every day clickable (dashboard)
+     lang: "en" | "ar",
+     onPick: fn(iso), onMonth: fn(delta)
+   } */
+(function(){
+  if(window.MonthCal) return;
+  var CSS = ''
+   + '.mcal{background:#fff;border:1px solid var(--line,#e6ddcf);border-radius:14px;padding:12px}'
+   + '.mcal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}'
+   + '.mcal-title{font-size:14.5px;font-weight:800;color:var(--ink,#2a2119)}'
+   + '.mcal-nav{width:32px;height:32px;border-radius:9px;border:1px solid var(--line,#e6ddcf);background:#fff;color:var(--accent,#7c1f2c);font-size:16px;line-height:1;cursor:pointer;font-family:inherit;display:grid;place-items:center}'
+   + '.mcal-nav:hover{border-color:var(--accent,#7c1f2c)}'
+   + '.mcal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 4px}'
+   + '.mcal-wd span{text-align:center;font-size:10.5px;font-weight:800;color:#8b7d6d;text-transform:uppercase;letter-spacing:.3px}'
+   + '.mcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}'
+   + '.mcal-day{position:relative;aspect-ratio:1/1;border:1px solid transparent;background:transparent;border-radius:9px;font-size:13px;font-weight:700;color:#2a2119;font-family:inherit;display:grid;place-items:center;cursor:default;font-variant-numeric:tabular-nums;padding:0}'
+   + '.mcal-day.mute{color:#c9bcaa;font-weight:600}'
+   + '.mcal-day.open{background:#dbeafe;color:#1e3a8a;cursor:pointer;border-color:#bfdbfe}'
+   + '.mcal-day.open:hover{border-color:#2563eb}'
+   + '.mcal-day.all{cursor:pointer}'
+   + '.mcal-day.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}'
+   + '.mcal-day.busy:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#d9812e}'
+   + '.mcal-day.sel.busy:after{background:#fcd34d}'
+   + '.mcal-day:disabled{opacity:1}';
+  function ensureCss(){
+    if(document.getElementById('mcal-css')) return;
+    var s=document.createElement('style'); s.id='mcal-css'; s.textContent=CSS; document.head.appendChild(s);
+  }
+  var WD_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var WD_AR=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  function isoOf(y,m,d){ var p=function(n){return String(n).padStart(2,'0');}; return y+'-'+p(m+1)+'-'+p(d); }
+  function render(root, st){
+    if(!root) return;
+    ensureCss();
+    st = st || {};
+    var lang = st.lang || 'en';
+    var loc = lang==='ar' ? 'ar-EG' : 'en-GB';
+    var month = st.month || new Date();
+    var y = month.getFullYear(), m = month.getMonth();
+    root.className = 'mcal';
+    root.innerHTML = '';
+    var top = document.createElement('div'); top.className='mcal-top';
+    var prev = document.createElement('button'); prev.type='button'; prev.className='mcal-nav'; prev.setAttribute('aria-label', lang==='ar'?'الشهر السابق':'Previous month'); prev.textContent = lang==='ar' ? '›' : '‹';
+    var next = document.createElement('button'); next.type='button'; next.className='mcal-nav'; next.setAttribute('aria-label', lang==='ar'?'الشهر الجاي':'Next month'); next.textContent = lang==='ar' ? '‹' : '›';
+    var title = document.createElement('div'); title.className='mcal-title';
+    title.textContent = new Intl.DateTimeFormat(loc,{month:'long',year:'numeric'}).format(new Date(y,m,1));
+    if(st.onMonth){ prev.onclick=function(){ st.onMonth(-1); }; next.onclick=function(){ st.onMonth(1); }; }
+    top.append(prev,title,next);
+    var wd = document.createElement('div'); wd.className='mcal-wd';
+    (lang==='ar'?WD_AR:WD_EN).forEach(function(w){ var s=document.createElement('span'); s.textContent=w; wd.appendChild(s); });
+    var grid = document.createElement('div'); grid.className='mcal-grid';
+    var first = new Date(y,m,1);
+    var startPad = first.getDay();
+    var daysInMonth = new Date(y,m+1,0).getDate();
+    var prevDays = new Date(y,m,0).getDate();
+    var cells = Math.ceil((startPad+daysInMonth)/7)*7;
+    var todayISO = new Date().toISOString().slice(0,10);
+    for(var i=0;i<cells;i++){
+      var b=document.createElement('button'); b.type='button'; b.className='mcal-day';
+      var dnum, curY=y, curM=m, mute=false;
+      if(i<startPad){ dnum=prevDays-startPad+1+i; curM=m-1; mute=true; }
+      else if(i>=startPad+daysInMonth){ dnum=i-startPad-daysInMonth+1; curM=m+1; mute=true; }
+      else { dnum=i-startPad+1; }
+      var dd=new Date(curY,curM,dnum);
+      var key=isoOf(dd.getFullYear(),dd.getMonth(),dd.getDate());
+      b.textContent = new Intl.NumberFormat(loc).format(dnum);
+      if(mute) b.classList.add('mute');
+      var isOpen = !!(st.open && st.open[key]);
+      if(isOpen && !mute) b.classList.add('open');
+      if(st.allowAll && !mute) b.classList.add('all');
+      if(st.selected === key) b.classList.add('sel');
+      if(st.busy && st.busy[key] && !mute) b.classList.add('busy');
+      if(key===todayISO) b.setAttribute('aria-current','date');
+      var clickable = !mute && (isOpen || st.allowAll);
+      b.disabled = !clickable;
+      if(clickable && st.onPick){ b.onclick = (function(k){ return function(){ st.onPick(k); }; })(key); }
+      grid.appendChild(b);
+    }
+    root.append(top,wd,grid);
+  }
+  window.MonthCal = {render:render};
+})();
+
+</script>
+<script>
 const ABOUNA = {en:"Abouna Bishoy", ar:"أبونا بيشوي"};
 const T = {
-  en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Available days",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"الأيام المتاحة",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 let openDay = null;
+let calMonth = null;
 
 const RULES = [{d:5,from:[17,0],to:[20,0]},{d:0,from:[16,0],to:[18,0]},{d:2,from:[17,30],to:[19,30]}];
+const TZ = "Africa/Cairo";
+function cairoParts(d){
+  const p={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d).forEach(function(x){ if(x.type!=="literal") p[x.type]=x.value; });
+  return p;
+}
+function cairoOffsetMs(utcMs){
+  const p=cairoParts(new Date(utcMs));
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  return asUTC-utcMs;
+}
+function cairoInstant(y,m,d,hh,mm){
+  const guess=Date.UTC(y,m,d,hh,mm);
+  return new Date(guess-cairoOffsetMs(guess));
+}
+function cairoToday(){
+  const p=cairoParts(new Date());
+  return {y:+p.year,m:+p.month-1,d:+p.day};
+}
 function demoSlots(){
-  const out=[]; const now=new Date();
+  const out=[]; const base=cairoToday();
   for(let i=0;i<21;i++){
-    const day=new Date(now.getFullYear(),now.getMonth(),now.getDate()+i);
-    const r=RULES.find(x=>x.d===day.getDay()); if(!r) continue;
+    const day=new Date(Date.UTC(base.y,base.m,base.d+i));
+    const y=day.getUTCFullYear(), mo=day.getUTCMonth(), da=day.getUTCDate();
+    const r=RULES.find(function(x){ return x.d===day.getUTCDay(); }); if(!r) continue;
     for(let m=r.from[0]*60+r.from[1]; m+30<=r.to[0]*60+r.to[1]; m+=30){
-      const s=new Date(day.getFullYear(),day.getMonth(),day.getDate(),0,m,0);
-      out.push({start:s,taken:((i*7+m/30)%9===4)});
+      out.push({start:cairoInstant(y,mo,da,Math.floor(m/60),m%60),taken:((i*7+m/30)%9===4)});
     }
   }
   return out;
 }
-const fmtDay=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long"}).format(d);
-const fmtWeekday=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long"}).format(d);
-const fmtDate=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long"}).format(d);
-const fmtTime=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true}).format(d);
+const fmtDay=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtWeekday=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",timeZone:TZ}).format(d);
+const fmtDate=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtTime=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:TZ}).format(d);
 const nf=(n)=>new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(n);
 const iso=(d)=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00"};
-const key=(d)=>d.toISOString().slice(0,10);
+const key=(d)=>{ const p=cairoParts(d); return p.year+"-"+p.month+"-"+p.day; };
 
 function daysMap(){
   const map=new Map();
@@ -167,27 +286,24 @@ function paint(){
   set("t-foot",t.foot); set("t-admin",t.admin); set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
 
+  set("t-pickHint",t.pickHint);
   const days=daysMap();
-  const list=document.getElementById("dayList"); list.innerHTML="";
-  days.forEach(d=>{
-    const free=d.slots.filter(s=>!s.taken).length;
-    const b=document.createElement("button"); b.type="button"; b.className="daycard";
-    const wd=document.createElement("b"); wd.textContent=fmtWeekday(d.date);
-    const dt=document.createElement("span"); dt.textContent=fmtDate(d.date);
-    const pill=document.createElement("span"); pill.className="pill"+(free?"":" full");
-    pill.textContent = free ? nf(free)+" "+t.free : t.full;
-    b.append(wd,dt,pill);
-    if(!free) b.disabled=true;
-    b.onclick=()=>{openDay=d; showTimes();};
-    list.appendChild(b);
+  const open={};
+  days.forEach(function(d){ if(d.slots.some(function(s){ return !s.taken; })) open[key(d.date)]=true; });
+  if(!calMonth){ const first=days.length?days[0].date:new Date(); const cp=cairoParts(first); calMonth=new Date(cp.year, (+cp.month)-1, 1); }
+  MonthCal.render(document.getElementById("cal"),{
+    month:calMonth,
+    selected:openDay?key(openDay.date):null,
+    open:open,
+    lang:lang,
+    onMonth:function(delta){ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+delta,1); paint(); },
+    onPick:function(k){ const d=days.find(function(x){ return key(x.date)===k; }); if(d){ openDay=d; paint(); } }
   });
-
-  if(openDay){ showTimes(); }
+  if(openDay){ showTimes(); } else { document.getElementById("viewTimes").hidden=true; }
 }
 
 function showTimes(){
   const t=T[lang];
-  document.getElementById("viewDays").hidden=true;
   document.getElementById("viewTimes").hidden=false;
   document.getElementById("dayTitle").textContent=fmtDay(openDay.date);
   const grid=document.getElementById("slotList"); grid.innerHTML="";
@@ -210,13 +326,7 @@ function showTimes(){
   window.scrollTo({top:0,behavior:"smooth"});
 }
 
-document.getElementById("backBtn").onclick=()=>{
-  openDay=null;
-  document.getElementById("viewTimes").hidden=true;
-  document.getElementById("viewDays").hidden=false;
-  document.getElementById("form").hidden=true;
-  document.getElementById("done").hidden=true;
-};
+
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
 
 document.getElementById("form").onsubmit=(e)=>{
