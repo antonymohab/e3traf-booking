@@ -21,7 +21,7 @@
     -webkit-font-smoothing:antialiased;
   }
   .wrap{max-width:640px;margin:0 auto;padding:22px 16px 56px}
-  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+  header{display:flex;align-items:center;gap:12px;margin:6px 0 20px}
   .brand{display:flex;align-items:center;gap:12px;min-width:0}
   .mark{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
   .mark svg{width:22px;height:22px;fill:#fff}
@@ -81,14 +81,7 @@
   <header>
     <div class="brand">
       <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
-      <div>
-        <h1 id="t-title">Confession Booking</h1>
-        <p class="sub" id="t-sub">Abouna Bishoy · 30 minutes</p>
-      </div>
-    </div>
-    <div class="hdr-actions">
-      <button class="lang" id="shareBtn">Share</button>
-      <button class="lang" id="langBtn">العربية</button>
+      <h1 id="t-title">Confession Booking</h1>
     </div>
   </header>
 
@@ -127,9 +120,6 @@
     <p class="note" id="t-wa">We will send you the details on WhatsApp from 01281480010.</p>
   </div>
 
-  <footer>
-    <span id="t-foot">Contact 01281480010</span> · <a href="admin.html" id="t-admin">Admin</a>
-  </footer>
 </div>
 <script>
 /* Shared month calendar for the booking page and the abouna dashboard.
@@ -228,7 +218,14 @@ const T = {
   en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
   ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
-let lang = localStorage.getItem("e3traf_lang") || "en";
+function detectLang(){
+  const q=new URLSearchParams(location.search).get("lang");
+  if(q==="ar"||q==="en") return q;
+  const list=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||"en"];
+  for(let i=0;i<list.length;i++){ if(String(list[i]).toLowerCase().indexOf("ar")===0) return "ar"; }
+  return "en";
+}
+let lang = detectLang();
 let openDay = null;
 let calMonth = null;
 
@@ -283,13 +280,11 @@ function paint(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.title=t.title;
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set("t-title",t.title); set("t-sub",t.sub); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
+  set("t-title",t.title); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
   set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
   set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
   set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa);
-  set("t-foot",t.foot); set("t-admin",t.admin); set("t-demo",t.demo);
-  document.getElementById("langBtn").textContent=t.lang;
-  const sb=document.getElementById("shareBtn"); sb.textContent=t.share; sb.setAttribute("aria-label",t.share);
+  set("t-demo",t.demo);
 
   set("t-pickHint",t.pickHint);
   const days=daysMap();
@@ -332,11 +327,6 @@ function showTimes(){
 }
 
 
-document.getElementById("shareBtn").onclick=function(){
-  const u=location.origin+location.pathname;
-  window.open("https://wa.me/?text="+encodeURIComponent(T[lang].shareMsg(u)),"_blank","noopener");
-};
-document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
 
 document.getElementById("form").onsubmit=(e)=>{
   e.preventDefault();
