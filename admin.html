@@ -1007,8 +1007,8 @@ function dayLabelText(iso){
 }
 function calUrlFor(b){
   const d=cairoISO().replace(/-/g,"");
-  const title = lang==="ar" ? "\u0627\u0639\u062a\u0631\u0627\u0641 - \u0663\u0660 \u062f\u0642\u064a\u0642\u0629" : "Confession - 30 min";
-  const det = lang==="ar" ? "\u0663\u0660 \u062f\u0642\u064a\u0642\u0629." : "30 minutes.";
+  const title = "Confession - 30 min";
+  const det = "30 minutes.";
   return "https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent(title)
     +"&dates="+d+"T"+b.at.replace(":","")+"00/"+d+"T"+b.end.replace(":","")+"00"
     +"&details="+encodeURIComponent(det)+"&ctz=Africa/Cairo";
