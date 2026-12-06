@@ -436,7 +436,7 @@
     var daysInMonth = new Date(y,m+1,0).getDate();
     var prevDays = new Date(y,m,0).getDate();
     var cells = Math.ceil((startPad+daysInMonth)/7)*7;
-    var todayISO = new Date().toISOString().slice(0,10);
+    var todayISO = st.today || new Date().toISOString().slice(0,10);
     for(var i=0;i<cells;i++){
       var b=document.createElement('button'); b.type='button'; b.className='mcal-day';
       var dnum, curY=y, curM=m, mute=false;
@@ -691,16 +691,18 @@ function renderSlotsPane(){
   const calEl=document.getElementById("calSlots"); if(!calEl) return;
   const base=(function(){ const d=new Date(); return d; })();
   if(!adminMonth) adminMonth=new Date(base.getFullYear(),base.getMonth(),1);
-  const open={}, busy={};
+  /* My slots: only today keeps the blue fill; other days stay plain and still clickable. */
+  const todayK=isoKey(new Date());
+  const open={}; if(todayK) open[todayK]=true;
+  const busy={};
   for(let i=1;i<=31;i++){
     const d=new Date(adminMonth.getFullYear(),adminMonth.getMonth(),i);
     if(d.getMonth()!==adminMonth.getMonth()) continue;
     const k=isoKey(d);
-    if(openSlotsFor(k).length) open[k]=true;
-    if((GCAL.token && GCAL.busy[k]) || (!GCAL.token && calEventsFor(k).length)) busy[k]=true;
+    if((GCAL.token && GCAL.busy[k]) || (!GCAL.token && calEventsFor(k).length) || openSlotsFor(k).length) busy[k]=true;
   }
   MonthCal.render(calEl,{
-    month:adminMonth, selected:adminDay, open:open, busy:busy, allowAll:true, lang:lang,
+    month:adminMonth, selected:adminDay, open:open, busy:busy, allowAll:true, lang:lang, today:todayK,
     onMonth:function(delta){ adminMonth=new Date(adminMonth.getFullYear(),adminMonth.getMonth()+delta,1); renderSlotsPane(); },
     onPick:function(k){ adminDay=k; renderSlotsPane(); }
   });
