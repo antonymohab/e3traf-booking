@@ -50,7 +50,7 @@
   <header>
     <div class="brand">
       <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
-      <div><h1 id="t-h">Cancel a confession</h1><p class="sub" id="t-sub">Abouna Bishoy · 30 minutes</p></div>
+      <div><h1 id="t-h">Cancel a confession</h1><p class="sub" id="t-sub">Fr. Maximous Adel</p></div>
     </div>
     <button class="lang" id="langBtn" type="button">العربية</button>
   </header>
@@ -100,7 +100,7 @@ let lang=qs.get("lang")||localStorage.getItem("e3traf_lang")||"en";
 if(lang!=="ar") lang="en";
 
 const T={
-  en:{h:"Cancel a confession",sub:"Abouna Bishoy · 30 minutes",askT:"Cancel this confession?",askH:"The time goes back to being free for someone else.",
+  en:{h:"Cancel a confession",sub:"Fr. Maximous Adel",askT:"Cancel this confession?",askH:"The time goes back to being free for someone else.",
       dayL:"Day",timeL:"Time",refL:"Reference",yes:"Yes, cancel it",no:"Keep it",
       doneT:"Your confession is cancelled",doneH:"The time is free again for someone else.",
       badT:"This link is not valid",badH:"Open the link from your WhatsApp message, or book again.",
@@ -108,7 +108,7 @@ const T={
       demoNote:"Demo only: bookings are not stored on a server yet, so this page cannot free the time on Abouna's dashboard by itself. Tap WhatsApp so he knows.",
       demoNote2:"Demo only: nothing was removed from Abouna's dashboard. The WhatsApp message is how he finds out until bookings are stored on a server.",
       waMsg:function(when,ref){return "Hello Abouna, I want to cancel my confession on "+when+" (reference "+ref+"). Thank you.";}},
-  ar:{h:"إلغاء اعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",askT:"تحب تلغي الاعتراف ده؟",askH:"الميعاد هيرجع فاضي تاني لحد تاني.",
+  ar:{h:"إلغاء اعتراف",sub:"أبونا مكسيموس عادل",askT:"تحب تلغي الاعتراف ده؟",askH:"الميعاد هيرجع فاضي تاني لحد تاني.",
       dayL:"اليوم",timeL:"الساعة",refL:"الرقم المرجعي",yes:"أيوه، الغيه",no:"سيبه",
       doneT:"تم إلغاء الاعتراف",doneH:"الميعاد رجع فاضي تاني.",
       badT:"اللينك ده مش صحيح",badH:"افتح اللينك اللي في رسالة الواتساب، أو احجز تاني.",
