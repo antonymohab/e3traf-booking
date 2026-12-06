@@ -73,6 +73,10 @@
   .p-id{min-width:0}
   .p-id h2{margin:0 0 2px;font-size:19px}
   .p-phone{margin:0;font-size:13.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
+  .p-phonerow{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+  .p-phonerow .pencil{width:26px;height:26px;flex:0 0 auto}
+  #form-phone{margin:10px 0 0}
+  #form-phone .p-actions2{margin-top:8px}
   .p-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
   .p-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
   .avatar{width:64px;height:64px;flex:0 0 auto;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px;border:1px solid var(--line);overflow:hidden}
@@ -247,11 +251,19 @@
     <div class="p-head">
       <div class="p-id">
         <h2 id="p-name"></h2>
-        <p class="p-phone" id="p-phone"></p>
+        <div class="p-phonerow">
+          <p class="p-phone" id="p-phone"></p>
+          <button class="pencil" id="penPhone" type="button"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.4 10.3l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.8-1.8z"/></svg></button>
+        </div>
         <div class="p-actions">
           <a class="btn small ghost" id="p-call" href="#"></a>
           <a class="btn small" id="p-wa" href="#" target="_blank" rel="noopener"></a>
         </div>
+        <form id="form-phone" hidden>
+          <div class="field"><label id="t-phoneL">Phone number</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="off"></div>
+          <p class="note" id="phoneErr" hidden style="color:#b3261e;margin:0 0 4px"></p>
+          <div class="p-actions2"><button class="btn small" type="submit" id="savePhone">Save</button><button class="btn small ghost" type="button" id="cancelPhone">Cancel</button></div>
+        </form>
       </div>
       <div class="p-photo">
         <div class="avatar" id="p-avatar" role="button" tabindex="0"></div>
@@ -321,8 +333,8 @@
 
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",kids:"My children",kidsT:"My children",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -718,6 +730,14 @@ function paintSheet(){
   const name=b?b.name:(openName||openPhone);
   document.getElementById("p-name").textContent=name;
   document.getElementById("p-phone").textContent=openPhone;
+  document.querySelector(".p-phonerow").hidden=editPhone;
+  document.getElementById("form-phone").hidden=!editPhone;
+  const penP=document.getElementById("penPhone");
+  penP.setAttribute("aria-pressed", editPhone?"true":"false");
+  penP.setAttribute("aria-label", t.editPhone);
+  document.getElementById("t-phoneL").textContent=t.phoneL;
+  document.getElementById("savePhone").textContent=t.save;
+  document.getElementById("cancelPhone").textContent=t.cancel;
   const av=document.getElementById("p-avatar"); av.innerHTML="";
   if(p.photo){ const img=document.createElement("img"); img.src=p.photo; img.alt=""; av.appendChild(img); }
   else av.textContent=initials(name);
@@ -783,7 +803,28 @@ function paintSheet(){
   fillServicePicker(p);
   document.getElementById("f-books").value=p.books||"";
 }
+let editPhone=false;
+function savePhoneNumber(raw){
+  if(!openPhone) return;
+  const t=T[lang];
+  const err=document.getElementById("phoneErr");
+  const digits=(raw||"").replace(/[^0-9]/g,"");
+  if(!/^01[0-9]{9}$/.test(digits)){ err.textContent=t.phoneBad; err.hidden=false; return; }
+  if(digits!==openPhone && people[digits]){ err.textContent=t.phoneTaken; err.hidden=false; return; }
+  if(digits===openPhone){ editPhone=false; paintSheet(); return; }
+  const old=openPhone;
+  people[digits]=people[old]||blankPerson();
+  delete people[old];
+  bookings.forEach(function(b){ if(b.phone===old) b.phone=digits; });
+  if(ATT[old]){ ATT[digits]=ATT[old]; delete ATT[old]; saveAtt(); }
+  if(PHOTOS[old]){ PHOTOS[digits]=PHOTOS[old]; delete PHOTOS[old]; savePhotos(); }
+  openPhone=digits;
+  editPhone=false;
+  paint();
+  paintSheet();
+}
 function openPerson(phone,name){
+  editPhone=false;
   openPhone=phone; openName=name||null;
   editSec=null;
   paintSheet();
@@ -824,6 +865,14 @@ document.getElementById("backdrop").onclick=closeSheet;
 document.addEventListener("keydown",(ev)=>{ if(ev.key==="Escape" && openPhone) closeSheet(); });
 function blankPerson(){ return {status:null,org:null,major:null,hobbies:null,communion:"",bible:null,books:"",services:null,photo:null,visits:[]}; }
 document.getElementById("penPersonal").onclick=function(){ editSec = (editSec==="personal") ? null : "personal"; paintSheet(); if(editSec) document.getElementById("f-status").focus(); };
+document.getElementById("penPhone").onclick=function(){
+  editPhone = !editPhone;
+  if(editPhone){ const f=document.getElementById("f-phone"); f.value=openPhone; document.getElementById("phoneErr").hidden=true; }
+  paintSheet();
+  if(editPhone) document.getElementById("f-phone").focus();
+};
+document.getElementById("cancelPhone").onclick=function(){ editPhone=false; paintSheet(); };
+document.getElementById("form-phone").onsubmit=function(ev){ ev.preventDefault(); savePhoneNumber(document.getElementById("f-phone").value); };
 document.getElementById("penSpirit").onclick=function(){ editSec = (editSec==="spirit") ? null : "spirit"; paintSheet(); if(editSec) document.getElementById("f-communion").focus(); };
 document.getElementById("cancelPersonal").onclick=function(){ editSec=null; paintSheet(); };
 document.getElementById("cancelSpirit").onclick=function(){ editSec=null; paintSheet(); };
