@@ -71,6 +71,7 @@
   .pickwrap .timescol{flex:1 1 240px;min-width:220px}
   .timescol h2{margin-top:0}
   .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .hdr-actions{display:flex;gap:8px;align-items:center}
   [hidden]{display:none !important}
   .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
 </style>
@@ -85,7 +86,10 @@
         <p class="sub" id="t-sub">Abouna Bishoy · 30 minutes</p>
       </div>
     </div>
-    <button class="lang" id="langBtn">العربية</button>
+    <div class="hdr-actions">
+      <button class="lang" id="shareBtn">Share</button>
+      <button class="lang" id="langBtn">العربية</button>
+    </div>
   </header>
 
   <div class="lead"><p id="t-lead">Pick a day, then the time that suits you. Each confession is 30 minutes.</p></div>
@@ -221,8 +225,8 @@
 <script>
 const ABOUNA = {en:"Abouna Bishoy", ar:"أبونا بيشوي"};
 const T = {
-  en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Abouna Bishoy · 30 minutes",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا بيشوي · ٣٠ دقيقة",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 let openDay = null;
@@ -285,6 +289,7 @@ function paint(){
   set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa);
   set("t-foot",t.foot); set("t-admin",t.admin); set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
+  const sb=document.getElementById("shareBtn"); sb.textContent=t.share; sb.setAttribute("aria-label",t.share);
 
   set("t-pickHint",t.pickHint);
   const days=daysMap();
@@ -327,6 +332,10 @@ function showTimes(){
 }
 
 
+document.getElementById("shareBtn").onclick=function(){
+  const u=location.origin+location.pathname;
+  window.open("https://wa.me/?text="+encodeURIComponent(T[lang].shareMsg(u)),"_blank","noopener");
+};
 document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
 
 document.getElementById("form").onsubmit=(e)=>{
