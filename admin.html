@@ -1584,7 +1584,10 @@ function paintMove(){
   const changed=!!mvSlot && !(mvDay===mvFrom.day && mvSlot===mvFrom.at);
   const yes=document.getElementById("mvYes");
   yes.disabled=!changed;
-  yes.textContent=changed ? t.mvConfirm(b.name, fmtRange(mvFrom.at,addMin(mvFrom.at,30)), fmt(mvSlot)+" \u2013 "+fmt(addMin(mvSlot,30))) : t.mvConfirmNo;
+  const sameDay=(mvDay===mvFrom.day);
+  const fromTxt=sameDay ? fmtRange(mvFrom.at,addMin(mvFrom.at,30)) : dayLabelText(mvFrom.day)+" \u00b7 "+fmtRange(mvFrom.at,addMin(mvFrom.at,30));
+  const toTxt=!changed ? "" : (sameDay ? fmt(mvSlot)+" \u2013 "+fmt(addMin(mvSlot,30)) : dayLabelText(mvDay)+" \u00b7 "+fmt(mvSlot)+" \u2013 "+fmt(addMin(mvSlot,30)));
+  yes.textContent=changed ? t.mvConfirm(b.name, fromTxt, toTxt) : t.mvConfirmNo;
   document.getElementById("mvNo").textContent=t.mvNo;
   document.getElementById("mvHint").textContent=t.mvHint;
 }
@@ -1667,4 +1670,4 @@ paint();
 </script>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </body>
-</html>
+                          </html>
