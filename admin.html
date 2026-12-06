@@ -83,6 +83,17 @@
   .prow dt{flex:0 0 42%;color:var(--muted);font-size:12.5px;font-weight:800;margin:0}
   .prow dd{margin:0;flex:1;min-width:0}
   .prow dd.empty{color:#b3a493}
+  .prow dd{white-space:pre-line}
+  .svc-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+  .svc-row .svc-key{grid-area:1/1}
+  .svc-row .svc-note{grid-area:1/2}
+  .svc-row .svc-x{grid-area:1/3}
+  .svc-row .svc-name{grid-area:2/1/2/4}
+  .svc-row.has-other .svc-name{grid-area:1/2}
+  .svc-row.has-other .svc-note{grid-area:2/1/2/4}
+  .svc-x{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;
+    width:34px;height:34px;line-height:1;font-size:18px;cursor:pointer}
+  .svc-x:hover{background:var(--soft);color:var(--accent)}
   .p-empty{margin:14px 0 0;background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
   .p-empty p{margin:0;font-size:13px;color:var(--muted)}
   .p-form{margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px}
@@ -214,9 +225,24 @@
       <div class="field"><label id="t-hobbies">Hobbies</label><input id="f-hobbies" type="text"></div>
       <h3 class="p-sec" id="t-formspirit">Spiritual life</h3>
       <div class="field"><label id="t-communion">Communion</label><input id="f-communion" type="text"></div>
-      <div class="field"><label id="t-bible">Bible reading</label><input id="f-bible" type="text"></div>
+      <div class="field"><label id="t-bible">Bible reading</label>
+        <div class="grid2">
+          <div class="field" style="margin:0"><label id="t-testament">Testament</label>
+            <select id="f-testament"><option value=""></option><option value="old" id="o-ot"></option><option value="new" id="o-nt"></option></select>
+          </div>
+          <div class="field" style="margin:0"><label id="t-book">Book</label>
+            <select id="f-book"><option value=""></option></select>
+          </div>
+          <div class="field" style="margin:0"><label id="t-chapter">Chapter</label>
+            <input id="f-chapter" type="number" min="1" max="150" inputmode="numeric">
+          </div>
+        </div>
+      </div>
       <div class="field"><label id="t-books">Spiritual books</label><input id="f-books" type="text"></div>
-      <div class="field"><label id="t-services">Services in church</label><input id="f-services" type="text"></div>
+      <div class="field"><label id="t-services">Services in church</label>
+        <div id="svc-rows"></div>
+        <button class="btn ghost small" id="svc-add" type="button"></button>
+      </div>
       <button class="btn small" type="submit" id="f-save">Save</button>
     </form>
     <div class="p-foot">
@@ -227,8 +253,8 @@
 
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
-  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
 };
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
@@ -295,27 +321,27 @@ function renderMade(){
 
 const people = {
   "01012345678": {status:"student", org:"Ain Shams University, Faculty of Engineering", major:"Mechatronics engineering", hobbies:"Football, reading", photo:null, visits:["2026-11-14","2026-10-03"],
-    communion:"Every Saturday", bible:"Daily, a chapter of John", books:"Yes, biographies of the saints", services:"Sunday school helper"},
+    communion:"Every Saturday", bible:{t:"new",book:"jhn",ch:"3"}, books:"Yes, biographies of the saints", services:[{key:"sunday_school",note:"خادم على رابعة ابتدائي"},{key:"scouts",note:"مرحلة أشبال"}]},
   "01198765432": {status:"working", org:"Banque Misr, Nasr City branch", major:"Customer service", hobbies:"Cooking, long walks", photo:null, visits:["2026-11-21"],
-    communion:"Every other Saturday", bible:"A few times a week", books:"Sometimes", services:"None yet"},
+    communion:"Every other Saturday", bible:{t:"new",book:"mat",ch:""}, books:"Sometimes", services:null},
   "01234567890": {status:"student", org:"Faculty of Pharmacy, Cairo University", major:"Pharmacy", hobbies:"", photo:null, visits:[],
-    communion:"", bible:"", books:"", services:""},
+    communion:"", bible:null, books:"", services:null},
   "01098761234": {status:null, org:null, major:null, hobbies:null, photo:null, visits:[],
-    communion:"", bible:"", books:"", services:""},
+    communion:"", bible:null, books:"", services:null},
   "01001112233": {displayName:"Fady Samir", status:"working", org:"Elsewedy Electric", major:"Accountant", hobbies:"Chess", photo:null, visits:["2026-09-20"],
-    communion:"Every Saturday", bible:"Weekly", books:"Yes", services:"Choir"},
+    communion:"Every Saturday", bible:{t:"old",book:"psa",ch:"23"}, books:"Yes", services:[{key:"hymns",note:""}]},
   "01002223344": {displayName:"Peter Magdy", status:"student", org:"Faculty of Engineering, Cairo University", major:"Civil engineering", hobbies:"Running", photo:null, visits:["2026-09-07"],
-    communion:"Once a month", bible:"Rarely", books:"No", services:"None"},
+    communion:"Once a month", bible:{t:"new",book:"rom",ch:"12"}, books:"No", services:null},
   "01003334455": {displayName:"Kirollos Adel", status:"working", org:"Freelance designer", major:"Graphic design", hobbies:"Photography", photo:null, visits:["2026-07-15"],
-    communion:"Rarely", bible:"", books:"No", services:"None"},
+    communion:"Rarely", bible:null, books:"No", services:[{key:"other",name:"خدمة الإنترنت",note:"إدارة صفحة الكنيسة"}]},
   "01004445566": {displayName:"Marina Wagih", status:"student", org:"Faculty of Arts, Ain Shams University", major:"History", hobbies:"Reading novels", photo:null, visits:["2026-06-01"],
-    communion:"", bible:"", books:"Sometimes", services:"Church library"}
+    communion:"", bible:{t:"new",book:"luk",ch:""}, books:"Sometimes", services:[{key:"bible_study",note:""}]}
 };
 const LATE = { yellow: 61, orange: 90, red: 121 }; // days since the last confession; a month counts as 30 days. yellow: >2 months (61-89), orange: 3 to 4 months (90-120), red: >4 months (121+)
 function daysSince(iso){ return Math.round((new Date(todayISO()) - new Date(iso+"T12:00:00"))/86400000); }
 function lastPast(p){ const past=(p.visits||[]).filter(d=>d<todayISO()).sort().reverse(); return past[0]||null; }
 function band(days){ if(days>=LATE.red) return "red"; if(days>=LATE.orange) return "orange"; if(days>=LATE.yellow) return "yellow"; return null; }
-function isEmpty(p){ return !p.status && !p.org && !p.major && !p.hobbies && !p.communion && !p.bible && !p.books && !p.services; }
+function isEmpty(p){ return !p.status && !p.org && !p.major && !p.hobbies && !p.communion && !(p.bible&&p.bible.book) && !p.books && !(p.services&&p.services.length); }
 function renderLate(){
   const t=T[lang], box=document.getElementById("lateList"); box.innerHTML="";
   const rows=Object.keys(people).map(ph=>{
@@ -341,6 +367,37 @@ function renderLate(){
   });
   document.getElementById("lateNote").textContent=t.demoNote;
 }
+const BIBLE = { old: [{k:"gen",ar:"التكوين",en:"Genesis"},{k:"exo",ar:"الخروج",en:"Exodus"},{k:"lev",ar:"اللاويين",en:"Leviticus"},{k:"num",ar:"العدد",en:"Numbers"},{k:"deu",ar:"التثنية",en:"Deuteronomy"},{k:"jos",ar:"يشوع",en:"Joshua"},{k:"jdg",ar:"القضاة",en:"Judges"},{k:"rut",ar:"راعوث",en:"Ruth"},{k:"1sa",ar:"صموئيل الأول",en:"1 Samuel"},{k:"2sa",ar:"صموئيل الثاني",en:"2 Samuel"},{k:"1ki",ar:"الملوك الأول",en:"1 Kings"},{k:"2ki",ar:"الملوك الثاني",en:"2 Kings"},{k:"1ch",ar:"أخبار الأيام الأول",en:"1 Chronicles"},{k:"2ch",ar:"أخبار الأيام الثاني",en:"2 Chronicles"},{k:"ezr",ar:"عزرا",en:"Ezra"},{k:"neh",ar:"نحميا",en:"Nehemiah"},{k:"est",ar:"أستير",en:"Esther"},{k:"job",ar:"أيوب",en:"Job"},{k:"psa",ar:"المزامير",en:"Psalms"},{k:"pro",ar:"الأمثال",en:"Proverbs"},{k:"ecc",ar:"الجامعة",en:"Ecclesiastes"},{k:"sng",ar:"نشيد الأناشيد",en:"Song of Songs"},{k:"isa",ar:"إشعياء",en:"Isaiah"},{k:"jer",ar:"إرميا",en:"Jeremiah"},{k:"lam",ar:"مراثي إرميا",en:"Lamentations"},{k:"ezk",ar:"حزقيال",en:"Ezekiel"},{k:"dan",ar:"دانيال",en:"Daniel"},{k:"hos",ar:"هوشع",en:"Hosea"},{k:"jol",ar:"يوئيل",en:"Joel"},{k:"amo",ar:"عاموس",en:"Amos"},{k:"oba",ar:"عوبديا",en:"Obadiah"},{k:"jon",ar:"يونان",en:"Jonah"},{k:"mic",ar:"ميخا",en:"Micah"},{k:"nam",ar:"ناحوم",en:"Nahum"},{k:"hab",ar:"حبقوق",en:"Habakkuk"},{k:"zep",ar:"صفنيا",en:"Zephaniah"},{k:"hag",ar:"حجي",en:"Haggai"},{k:"zec",ar:"زكريا",en:"Zechariah"},{k:"mal",ar:"ملاخي",en:"Malachi"}], new: [{k:"mat",ar:"متى",en:"Matthew"},{k:"mrk",ar:"مرقس",en:"Mark"},{k:"luk",ar:"لوقا",en:"Luke"},{k:"jhn",ar:"يوحنا",en:"John"},{k:"act",ar:"أعمال الرسل",en:"Acts"},{k:"rom",ar:"رومية",en:"Romans"},{k:"1co",ar:"كورنثوس الأولى",en:"1 Corinthians"},{k:"2co",ar:"كورنثوس الثانية",en:"2 Corinthians"},{k:"gal",ar:"غلاطية",en:"Galatians"},{k:"eph",ar:"أفسس",en:"Ephesians"},{k:"php",ar:"فيلبي",en:"Philippians"},{k:"col",ar:"كولوسي",en:"Colossians"},{k:"1th",ar:"تسالونيكي الأولى",en:"1 Thessalonians"},{k:"2th",ar:"تسالونيكي الثانية",en:"2 Thessalonians"},{k:"1ti",ar:"تيموثاوس الأولى",en:"1 Timothy"},{k:"2ti",ar:"تيموثاوس الثانية",en:"2 Timothy"},{k:"tit",ar:"تيطس",en:"Titus"},{k:"phm",ar:"فليمون",en:"Philemon"},{k:"heb",ar:"العبرانيين",en:"Hebrews"},{k:"jas",ar:"يعقوب",en:"James"},{k:"1pe",ar:"بطرس الأولى",en:"1 Peter"},{k:"2pe",ar:"بطرس الثانية",en:"2 Peter"},{k:"1jn",ar:"يوحنا الأولى",en:"1 John"},{k:"2jn",ar:"يوحنا الثانية",en:"2 John"},{k:"3jn",ar:"يوحنا الثالثة",en:"3 John"},{k:"jud",ar:"يهوذا",en:"Jude"},{k:"rev",ar:"الرؤيا",en:"Revelation"}] };
+const SERVICES = [{k:"sunday_school",ar:"خدمة مدارس الأحد",en:"Sunday school"},{k:"bible_study",ar:"درس كتاب",en:"Bible study"},{k:"hymns",ar:"درس ألحان",en:"Hymns class"},{k:"scouts",ar:"كشافة",en:"Scouts"},{k:"matthew25",ar:"خدمة متى 25",en:"Matthew 25 service"},{k:"youssef",ar:"خدمة يوسف النجار",en:"St Joseph service"},{k:"other",ar:"أخرى",en:"Other"}];
+function bookOf(key){ return BIBLE.old.concat(BIBLE.new).find(b=>b.k===key)||null; }
+function bookName(b){ return lang==="ar" ? b.ar : b.en; }
+function bibleText(p){
+  const b=p.bible;
+  if(!b || !b.book) return "";
+  const bk=bookOf(b.book);
+  if(!bk) return "";
+  const parts=[bookName(bk)];
+  if(b.ch) parts.push(b.ch);
+  return parts.join(" \u00b7 ");
+}
+function serviceName(sv){
+  if(!sv || !sv.key) return "";
+  if(sv.key==="other") return (sv.name||"").trim() || T[lang].other;
+  const row=SERVICES.find(x=>x.k===sv.key);
+  return row ? (lang==="ar"?row.ar:row.en) : "";
+}
+function servicesText(p){
+  const list=p.services;
+  if(!list || !list.length) return "";
+  const lines=[];
+  list.forEach(sv=>{
+    const name=serviceName(sv);
+    if(!name) return;
+    const note=(sv.note||"").trim();
+    lines.push(note ? name+" \u00b7 "+note : name);
+  });
+  return lines.join("\n");
+}
 let openPhone = null, openName = null;
 const todayISO = () => new Date().toISOString().slice(0,10);
 const loc = () => lang==="ar" ? "ar-EG" : "en-GB";
@@ -362,6 +419,66 @@ function historyLine(p){
   if(!past.length) return t.firstVisit;
   return t.lastSeen(fmtDate(past[0]), rel(past[0]), t.visitN(past.length+1));
 }
+function fillBookSelect(testament, selected){
+  const sel=document.getElementById("f-book");
+  sel.innerHTML="";
+  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
+  const list=BIBLE[testament]||[];
+  list.forEach(b=>{ const o=document.createElement("option"); o.value=b.k; o.textContent=bookName(b); sel.appendChild(o); });
+  sel.value=selected||"";
+  sel.disabled=!testament;
+}
+function fillBiblePickers(p){
+  const b=p.bible||{};
+  document.getElementById("f-testament").value=b.t||"";
+  fillBookSelect(b.t||"", b.book||"");
+  document.getElementById("f-chapter").value=b.ch||"";
+}
+function svcRow(item){
+  const t=T[lang];
+  const row=document.createElement("div"); row.className="svc-row";
+  const sel=document.createElement("select"); sel.className="svc-key";
+  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
+  SERVICES.forEach(x=>{ const o=document.createElement("option"); o.value=x.k; o.textContent=(lang==="ar"?x.ar:x.en); sel.appendChild(o); });
+  sel.value=(item&&item.key)||"";
+  const nm=document.createElement("input"); nm.type="text"; nm.className="svc-name";
+  nm.placeholder=t.otherName; nm.value=(item&&item.name)||""; nm.hidden = sel.value!=="other";
+  const nt=document.createElement("input"); nt.type="text"; nt.className="svc-note";
+  nt.placeholder=t.notePh; nt.value=(item&&item.note)||"";
+  const x=document.createElement("button"); x.type="button"; x.className="svc-x";
+  x.textContent="\u00d7"; x.setAttribute("aria-label",t.remove);
+  x.onclick=()=>{ row.remove(); };
+  const syncOther=()=>{ const o=sel.value==="other"; nm.hidden=!o; row.classList.toggle("has-other",o); };
+  sel.onchange=syncOther; syncOther();
+  row.append(sel,nm,nt,x);
+  return row;
+}
+function renderServiceRows(list){
+  const box=document.getElementById("svc-rows");
+  box.innerHTML="";
+  (list||[]).forEach(it=>box.appendChild(svcRow(it)));
+  document.getElementById("svc-add").textContent=T[lang].addService;
+}
+function fillServicePicker(p){ renderServiceRows(p.services||[]); }
+function readServiceRows(){
+  const out=[];
+  document.querySelectorAll("#svc-rows .svc-row").forEach(row=>{
+    const k=row.querySelector(".svc-key").value;
+    if(!k) return;
+    const nm=row.querySelector(".svc-name").value.trim();
+    const nt=row.querySelector(".svc-note").value.trim();
+    out.push({key:k, name:(k==="other"?nm:""), note:nt});
+  });
+  return out;
+}
+document.getElementById("svc-add").onclick=()=>{
+  const box=document.getElementById("svc-rows");
+  box.appendChild(svcRow({key:"",note:""}));
+  const rows=box.querySelectorAll(".svc-row");
+  if(rows.length) rows[rows.length-1].querySelector(".svc-key").focus();
+};
+document.getElementById("f-testament").onchange=(ev)=>{ fillBookSelect(ev.target.value,""); };
+
 function paintSheet(){
   if(!openPhone) return;
   const t=T[lang];
@@ -392,7 +509,7 @@ function paintSheet(){
   document.getElementById("t-spirit").textContent=t.spirit;
   const last=lastPast(p);
   const srows=document.getElementById("p-srows"); srows.innerHTML="";
-  [[t.communion,p.communion||""],[t.bible,p.bible||""],[t.books,p.books||""],[t.services,p.services||""],
+  [[t.communion,p.communion||""],[t.bible,bibleText(p)],[t.books,p.books||""],[t.services,servicesText(p)],
    [t.lastConf,last?(fmtDate(last)+" · "+rel(last)):t.never]].forEach(([label,val])=>{
     const wrap=document.createElement("div"); wrap.className="prow";
     const dt=document.createElement("dt"); dt.textContent=label;
@@ -409,6 +526,8 @@ function paintSheet(){
   const setTxt=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
   setTxt("t-status",t.status); setTxt("t-org",t.org); setTxt("t-major",t.major); setTxt("t-hobbies",t.hobbies);
   setTxt("t-communion",t.communion); setTxt("t-bible",t.bible); setTxt("t-books",t.books); setTxt("t-services",t.services);
+  setTxt("t-testament",t.testament); setTxt("t-book",t.book); setTxt("t-chapter",t.chapter); setTxt("t-other",t.other);
+  setTxt("o-ot",t.ot); setTxt("o-nt",t.nt);
   setTxt("t-formspirit",t.spirit);
   setTxt("o-student",t.student); setTxt("o-working",t.working); setTxt("f-save",t.save);
   document.getElementById("sheetClose").setAttribute("aria-label",t.close);
@@ -417,9 +536,9 @@ function paintSheet(){
   document.getElementById("f-major").value=p.major||"";
   document.getElementById("f-hobbies").value=p.hobbies||"";
   document.getElementById("f-communion").value=p.communion||"";
-  document.getElementById("f-bible").value=p.bible||"";
+  fillBiblePickers(p);
+  fillServicePicker(p);
   document.getElementById("f-books").value=p.books||"";
-  document.getElementById("f-services").value=p.services||"";
 }
 function openPerson(phone,name){
   openPhone=phone; openName=name||null;
@@ -441,19 +560,23 @@ document.addEventListener("keydown",(ev)=>{ if(ev.key==="Escape" && openPhone) c
 document.getElementById("p-edit").onclick=()=>{ const f=document.getElementById("p-form"); f.hidden=!f.hidden; paintSheet(); if(!f.hidden) document.getElementById("f-status").focus(); };
 document.getElementById("p-form").onsubmit=(ev)=>{
   ev.preventDefault();
-  const p=people[openPhone]||(people[openPhone]={status:null,org:null,major:null,hobbies:null,communion:"",bible:"",books:"",services:"",photo:null,visits:[]});
+  const p=people[openPhone]||(people[openPhone]={status:null,org:null,major:null,hobbies:null,communion:"",bible:null,books:"",services:null,photo:null,visits:[]});
   p.status=document.getElementById("f-status").value||null;
   p.org=document.getElementById("f-org").value.trim()||null;
   p.major=document.getElementById("f-major").value.trim()||null;
   p.hobbies=document.getElementById("f-hobbies").value.trim()||null;
   p.communion=document.getElementById("f-communion").value.trim()||"";
-  p.bible=document.getElementById("f-bible").value.trim()||"";
+  const tst=document.getElementById("f-testament").value;
+  const bk=document.getElementById("f-book").value;
+  const ch=document.getElementById("f-chapter").value.trim();
+  p.bible = (tst && bk) ? {t:tst, book:bk, ch:ch} : null;
   p.books=document.getElementById("f-books").value.trim()||"";
-  p.services=document.getElementById("f-services").value.trim()||"";
+  const svc=readServiceRows();
+  p.services = svc.length ? svc : null;
   document.getElementById("p-form").hidden=true;
   paintSheet();
 };
-document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint();};
+document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); if(openPhone) paintSheet();};
 document.getElementById("signIn").onclick=()=>{
   const e=document.getElementById("email").value.trim().toLowerCase();
   const p=document.getElementById("pass").value;
