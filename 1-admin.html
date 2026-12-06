@@ -1,0 +1,1017 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ea">
+<title>Abouna · Confessions</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#fffdf9; --ink:#2a2119; --muted:#7c6b58;
+    --accent:#7c1f2c; --soft:#f1e4e3; --gold:#b28a3f;
+    --line:#e9dfd0; --ok:#2f6b45; --radius:16px;
+    --shadow:0 1px 2px rgba(42,33,25,.06),0 10px 30px rgba(42,33,25,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased}
+  .wrap{max-width:720px;margin:0 auto;padding:22px 16px 56px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .mark{width:42px;height:42px;border-radius:12px;background:var(--accent);display:grid;place-items:center;box-shadow:var(--shadow)}
+  .mark svg{width:20px;height:20px;fill:#fff}
+  h1{font-size:17px;margin:0}
+  .sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .lang{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:12.5px;font-weight:700;cursor:pointer;color:var(--ink)}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .card h2{margin:0 0 4px;font-size:16px}
+  .hint{font-size:13px;color:var(--muted);margin:0 0 16px}
+  label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:0 0 6px}
+  input,select{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;font-size:15px;font-family:inherit;color:var(--ink)}
+  input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+  .field{margin-bottom:13px}
+  .btn{border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15px;font-weight:800;padding:13px 18px;cursor:pointer;font-family:inherit}
+  .btn.wide{display:block;width:100%}
+  .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
+  .btn.small{padding:9px 13px;font-size:13px}
+  .tabs{display:flex;gap:8px;margin:0 0 16px;background:#efe8dc;border-radius:12px;padding:5px}
+  .tab{flex:1;border:0;background:transparent;padding:10px;border-radius:9px;font-size:13.5px;font-weight:800;color:var(--muted);cursor:pointer;font-family:inherit}
+  .tab.on{background:var(--card);color:var(--accent);box-shadow:0 1px 3px rgba(42,33,25,.09)}
+  .stat{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .stat div{flex:1 1 140px;background:#fbf7f0;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+  .stat b{display:block;font-size:17px;line-height:1.25;white-space:nowrap}
+  .stat span{font-size:12px;color:var(--muted)}
+  .stat b.small{font-size:15px}
+  .row{display:flex;align-items:center;gap:12px;padding:13px 0;border-top:1px solid var(--line)}
+  .row:first-of-type{border-top:0}
+  .time{font-variant-numeric:tabular-nums;font-weight:800;font-size:13.5px;color:var(--accent);min-width:104px}
+  .who{flex:1;min-width:0}
+  .who b{display:block;font-size:14.5px}
+  .who span{font-size:12.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
+  .wa{width:38px;height:38px;border-radius:50%;background:#25d366;display:grid;place-items:center;flex:0 0 auto;text-decoration:none}
+  .wa svg{width:20px;height:20px;fill:#fff}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0}
+  .chip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px;font-variant-numeric:tabular-nums}
+  .chip.busy{background:#f4efe6;color:#a8998a;border-style:dashed;font-weight:500}
+  .chip button{border:0;background:transparent;color:#b3a493;cursor:pointer;font-size:15px;line-height:1;padding:0}
+  .badge{display:inline-block;font-size:10.5px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+  .grid2{display:flex;gap:10px;flex-wrap:wrap}
+  .grid2>*{flex:1 1 150px}
+  /* person card */
+  .backdrop{position:fixed;inset:0;background:rgba(42,33,25,.38);z-index:40;animation:fade .16s ease-out}
+  .sheet{position:fixed;z-index:41;left:50%;transform:translateX(-50%);bottom:0;width:min(560px,100%);max-height:88vh;overflow:auto;
+    background:var(--card);border:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:0 -8px 40px rgba(42,33,25,.22);
+    padding:26px 18px 22px;animation:up .18s ease-out}
+  @media(min-width:720px){ .sheet{bottom:auto;top:50%;transform:translate(-50%,-50%);border-radius:18px;max-height:86vh;animation:fadein .16s ease-out} }
+  @keyframes fadein{from{opacity:0}to{opacity:1}}
+  .sheet:focus{outline:none}
+  .sheet-x{position:absolute;top:4px;inset-inline-end:10px;border:0;background:transparent;font-size:24px;line-height:1;color:var(--muted);cursor:pointer;padding:6px}
+  .p-head{display:flex;gap:14px;align-items:flex-start;justify-content:space-between}
+  .p-id{min-width:0}
+  .p-id h2{margin:0 0 2px;font-size:19px}
+  .p-phone{margin:0;font-size:13.5px;color:var(--muted);direction:ltr;unicode-bidi:plaintext}
+  .p-phonerow{display:flex;align-items:center;gap:8px;margin:6px 0 0}
+  .p-phonerow .pencil{width:26px;height:26px;flex:0 0 auto}
+  #form-phone{margin:10px 0 0}
+  #form-phone .p-actions2{margin-top:8px}
+  .p-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+  .p-actions a{text-decoration:none;display:inline-flex;align-items:center;justify-content:center}
+  .avatar{width:64px;height:64px;flex:0 0 auto;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px;border:1px solid var(--line);overflow:hidden}
+  .avatar img{width:100%;height:100%;object-fit:cover}
+  .p-photo{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:104px}
+  .p-photo-ctl{display:flex;flex-direction:column;gap:5px;width:100%}
+  .p-photo-ctl .btn{width:100%;padding:5px 6px;font-size:11.5px;text-align:center}
+  #p-avatar{cursor:pointer}
+  .p-rows{margin:16px 0 0;border-top:1px solid var(--line)}
+  .prow{display:flex;gap:12px;padding:11px 0;border-bottom:1px solid var(--line);font-size:14px}
+  .prow dt{flex:0 0 42%;color:var(--muted);font-size:12.5px;font-weight:800;margin:0}
+  .prow dd{margin:0;flex:1;min-width:0}
+  .prow dd.empty{color:#b3a493}
+  .prow dd{white-space:pre-line}
+  .svc-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;margin-bottom:8px}
+  .svc-row .svc-key{grid-area:1/1}
+  .svc-row .svc-note{grid-area:1/2}
+  .svc-row .svc-x{grid-area:1/3}
+  .svc-row .svc-name{grid-area:2/1/2/4}
+  .svc-row.has-other .svc-name{grid-area:1/2}
+  .svc-row.has-other .svc-note{grid-area:2/1/2/4}
+  .svc-x{flex:0 0 auto;border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:10px;
+    width:34px;height:34px;line-height:1;font-size:18px;cursor:pointer}
+  .svc-x:hover{background:var(--soft);color:var(--accent)}
+  .p-empty{margin:14px 0 0;background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:12px 14px}
+  .p-empty p{margin:0;font-size:13px;color:var(--muted)}
+  .p-form{margin:14px 0 0;border-top:1px solid var(--line);padding-top:14px}
+  .p-sechead{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:18px 0 2px}
+  .p-sechead .p-sec{margin:0}
+  .pencil{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:9px;width:30px;height:30px;display:grid;place-items:center;cursor:pointer;padding:0}
+  .pencil:hover{color:var(--accent);border-color:var(--accent)}
+  .pencil[aria-pressed="true"]{color:var(--accent);border-color:var(--accent);background:var(--soft)}
+  .p-actions2{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .p-foot{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+  .note{font-size:11.5px;color:#a8998a;margin:12px 0 0}
+  .row{cursor:pointer}
+  .row:hover{background:#fbf7f0}
+  .row:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+  /* spiritual block + late list */
+  .p-sec{font-size:12px;font-weight:800;letter-spacing:.4px;color:var(--muted);margin:20px 0 0;text-transform:uppercase}
+  .lrow{display:flex;align-items:center;gap:11px;padding:12px 0;border-top:1px solid var(--line);cursor:pointer}
+  .lrow:first-of-type{border-top:0}
+  .lrow:hover{background:#fbf7f0}
+  .lrow:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+  .lrow .who b{display:block;font-size:14.5px}
+  .lrow .who span{font-size:12.5px;color:var(--muted)}
+  .dot{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
+  .dot.yellow{background:#e0b94e}
+  .dot.orange{background:#d9812e}
+  .dot.red{background:#b3342b}
+  .flag{flex:0 0 auto;font-size:11.5px;font-weight:800;border-radius:999px;padding:5px 10px;border:1px solid;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .flag.yellow{background:#fdf3d6;border-color:#e3bf5a;color:#7d5f0c}
+  .flag.orange{background:#fde8d6;border-color:#e0954a;color:#7d430c}
+  .flag.red{background:#fbe0de;border-color:#c9524a;color:#8f1f18}
+  .legend{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+  .legend span{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fbf7f0}
+  .lchip{display:inline-flex;align-items:center;gap:7px;font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 11px;background:#fbf7f0;cursor:pointer;font-family:inherit}
+  .lchip[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--ink);box-shadow:0 0 0 2px var(--soft)}
+  .filterbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:9px 12px;border:1px solid var(--line);border-radius:12px;background:#fbf7f0;font-size:12.5px}
+  .filterbar b{color:var(--accent)}
+  .empty-hint{margin:10px 0 0}
+  /* attendance */
+  .att{width:34px;height:34px;border-radius:50%;flex:0 0 auto;border:2px dashed #c9bcaa;background:#fff;cursor:pointer;display:grid;place-items:center;padding:0;font-family:inherit}
+  .att svg{width:16px;height:16px;display:none}
+  .att .blank{display:block;width:8px;height:8px;border-radius:50%;background:#d8ccbb}
+  .att[data-state="came"]{background:#1f8a4c;border:2px solid #1f8a4c}
+  .att[data-state="no"]{background:#c0392b;border:2px solid #c0392b}
+  .att[data-state="came"] .chk,.att[data-state="no"] .x{display:block}
+  .att[data-state="came"] .blank,.att[data-state="no"] .blank{display:none}
+  .att:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  /* directory */
+  .drow{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line);cursor:pointer}
+  .drow:first-of-type{border-top:0}
+  .drow:hover{background:#fbf7f0}
+  .drow:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:10px}
+  .drow .av{width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:800;font-size:14px;overflow:hidden;border:1px solid var(--line)}
+  .drow .av img{width:100%;height:100%;object-fit:cover;display:block}
+  .hdr-actions{display:flex;gap:8px;align-items:center}
+  .del{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:#fff;color:#b3261e;display:grid;place-items:center;cursor:pointer;flex:0 0 auto;padding:0}
+  .del svg{width:16px;height:16px;fill:currentColor}
+  .del:hover{border-color:#b3261e;background:#fbe0de}
+  .confirm{position:fixed;z-index:60;left:50%;top:50%;transform:translate(-50%,-50%);width:min(430px,92vw);background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 12px 48px rgba(42,33,25,.3)}
+  .confirm h3{margin:0 0 8px;font-size:16px}
+  .confirm p{margin:0;font-size:14px;color:var(--ink);line-height:1.5}
+  .btn.danger{background:#b3261e}
+  [hidden]{display:none !important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
+      <div><h1 id="t-h">Abouna dashboard</h1><p class="sub" id="t-s">Confessions · 30 minutes each</p></div>
+    </div>
+    <div class="hdr-actions">
+      <button class="lang" id="shareBtn">Share</button>
+      <button class="lang" id="langBtn">العربية</button>
+    </div>
+  </header>
+
+  <div class="card" id="login">
+    <span class="badge" id="t-demo">DEMO DATA</span>
+    <h2 id="t-loginT">Sign in</h2>
+    <p class="hint" id="t-loginH">Placeholder login, demo only. Email abouna@example.com and password e3traf2026 open the dashboard. The real account replaces this in the next step.</p>
+    <div class="field"><label id="t-email">Email</label><input id="email" type="email" value="abouna@example.com"></div>
+    <div class="field"><label id="t-pass">Password</label><input id="pass" type="password" value="demo1234"></div>
+    <button class="btn wide" id="signIn" type="button">Sign in</button>
+    <p class="note" id="loginErr" hidden style="color:#b3261e">Wrong email or password.</p>
+  </div>
+
+  <div id="app" hidden>
+    <p class="hint" id="whoami" style="margin:0 0 10px"></p>
+    <div class="tabs">
+      <button class="tab on" id="tabToday">Today</button>
+      <button class="tab" id="tabSlots">My slots</button>
+      <button class="tab" id="tabKids">My children</button>
+      <button class="tab" id="tabLate">Late</button>
+    </div>
+    <div class="filterbar" id="filterBar" hidden>
+      <span id="filterText"></span>
+      <button class="btn ghost small" type="button" id="filterClear"></button>
+    </div>
+
+    <section id="paneToday">
+      <div class="card">
+        <h2 id="t-todayT">Today</h2>
+        <div class="stat">
+          <div><b id="cntBook">4</b><span id="t-cnt">confessions</span></div>
+          <div><b id="range" class="small">5:00 PM – 7:00 PM</b><span id="t-range">booked range</span></div>
+        </div>
+        <div id="list"></div>
+        <p class="hint empty-hint" id="todayEmpty" hidden></p>
+      </div>
+    </section>
+
+    <section id="paneSlots" hidden>
+      <div class="card">
+        <h2 id="t-slotsT">Open the slots</h2>
+        <p class="hint" id="t-slotsH">Pick a day, then the hours you are free. The site splits them into 30-minute slots.</p>
+        <div class="field"><label id="t-day">Day</label><input id="day" type="date"></div>
+        <p class="hint" id="t-busyH">Busy on your Google Calendar that day:</p>
+        <div class="chips" id="busy"><span class="chip busy">10:00 AM – 11:30 AM</span><span class="chip busy">1:00 PM – 2:00 PM</span></div>
+        <div class="grid2" style="margin-top:14px">
+          <div class="field"><label id="t-from">From</label><input id="from" type="time" value="17:00"></div>
+          <div class="field"><label id="t-to">To</label><input id="to" type="time" value="20:00"></div>
+        </div>
+        <button class="btn" id="gen" type="button">Create slots</button>
+        <div class="chips" id="made"></div>
+        <div id="slotBooked"></div>
+      </div>
+    </section>
+
+    <section id="paneKids" hidden>
+      <div class="card">
+        <h2 id="t-kidsT">My children</h2>
+        <p class="hint" id="t-kidsH">Everyone who comes to you for confession.</p>
+        <div class="field"><label id="t-searchL">Search</label><input id="kidsSearch" type="search" autocomplete="off" placeholder=""></div>
+        <div id="kidsList"></div>
+        <p class="hint empty-hint" id="kidsEmpty" hidden></p>
+        <p class="note" id="kidsNote"></p>
+      </div>
+    </section>
+
+    <section id="paneLate" hidden>
+      <div class="card">
+        <h2 id="t-lateT">Late confessions</h2>
+        <p class="hint" id="t-lateH">People whose last confession is overdue.</p>
+        <div class="legend" id="lateLegend">
+          <button class="lchip" type="button" data-band="yellow" aria-pressed="false"><i class="dot yellow"></i><b id="t-lgY">More than 2 months</b></button>
+          <button class="lchip" type="button" data-band="orange" aria-pressed="false"><i class="dot orange"></i><b id="t-lgO">3 to 4 months</b></button>
+          <button class="lchip" type="button" data-band="red" aria-pressed="false"><i class="dot red"></i><b id="t-lgR">More than 4 months</b></button>
+        </div>
+        <p class="hint" id="t-filterHint">Tap a colour to filter everyone by it. Tap again to clear it.</p>
+        <div id="lateList"></div>
+        <p class="note" id="lateNote"></p>
+      </div>
+    </section>
+  </div>
+</div>
+  <div class="backdrop" id="backdrop" hidden></div>
+  <div class="backdrop" id="delBackdrop" hidden></div>
+  <div class="confirm" id="delBox" role="dialog" aria-modal="true" aria-labelledby="delTitle" hidden>
+    <h3 id="delTitle"></h3>
+    <p id="delText"></p>
+    <div class="p-actions2">
+      <button class="btn small danger" id="delYes" type="button"></button>
+      <button class="btn small ghost" id="delNo" type="button"></button>
+    </div>
+  </div>
+  <aside class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="p-name" tabindex="-1" hidden>
+    <button class="sheet-x" id="sheetClose" type="button">&times;</button>
+    <div class="p-head">
+      <div class="p-id">
+        <h2 id="p-name"></h2>
+        <div class="p-phonerow">
+          <p class="p-phone" id="p-phone"></p>
+          <button class="pencil" id="penPhone" type="button"><svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.4 10.3l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.8-1.8z"/></svg></button>
+        </div>
+        <div class="p-actions">
+          <a class="btn small ghost" id="p-call" href="#"></a>
+          <a class="btn small" id="p-wa" href="#" target="_blank" rel="noopener"></a>
+        </div>
+        <form id="form-phone" hidden>
+          <div class="field"><label id="t-phoneL">Phone number</label><input id="f-phone" type="tel" inputmode="tel" autocomplete="off"></div>
+          <p class="note" id="phoneErr" hidden style="color:#b3261e;margin:0 0 4px"></p>
+          <div class="p-actions2"><button class="btn small" type="submit" id="savePhone">Save</button><button class="btn small ghost" type="button" id="cancelPhone">Cancel</button></div>
+        </form>
+      </div>
+      <div class="p-photo">
+        <div class="avatar" id="p-avatar" role="button" tabindex="0"></div>
+        <div class="p-photo-ctl">
+          <button class="btn ghost small" id="photoBtn" type="button"></button>
+          <button class="btn ghost small" id="photoDel" type="button" hidden></button>
+        </div>
+      </div>
+    </div>
+    <input type="file" id="f-photo" accept="image/*" capture="environment" hidden>
+    <div class="p-sechead">
+      <h3 class="p-sec" id="t-personal">Personal information</h3>
+      <button class="pencil" id="penPersonal" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.4 10.3l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.8-1.8z"/></svg></button>
+    </div>
+    <dl class="p-rows" id="p-rows"></dl>
+    <form class="p-form" id="form-personal" hidden>
+      <div class="field"><label id="t-status">Student or working</label>
+        <select id="f-status">
+          <option value=""></option>
+          <option value="student" id="o-student"></option>
+          <option value="working" id="o-working"></option>
+        </select>
+      </div>
+      <div class="field"><label id="t-org">School, university or workplace</label><input id="f-org" type="text"></div>
+      <div class="field"><label id="t-major">Major or job</label><input id="f-major" type="text"></div>
+      <div class="field"><label id="t-hobbies">Hobbies</label><input id="f-hobbies" type="text"></div>
+      <div class="p-actions2">
+        <button class="btn small" type="submit" id="savePersonal">Save</button>
+        <button class="btn ghost small" id="cancelPersonal" type="button">Cancel</button>
+      </div>
+    </form>
+
+    <div class="p-sechead">
+      <h3 class="p-sec" id="t-spirit">Spiritual life</h3>
+      <button class="pencil" id="penSpirit" type="button"><svg viewBox="0 0 24 24" width="14" height="14" aria-hidden="true"><path fill="currentColor" d="M3 17.3V21h3.7L17.4 10.3l-3.7-3.7L3 17.3zM20.7 7a1 1 0 0 0 0-1.4l-2.3-2.3a1 1 0 0 0-1.4 0l-1.8 1.8 3.7 3.7 1.8-1.8z"/></svg></button>
+    </div>
+    <dl class="p-rows" id="p-srows"></dl>
+    <form class="p-form" id="form-spirit" hidden>
+      <div class="field"><label id="t-communion">Communion</label><input id="f-communion" type="text"></div>
+      <div class="field"><label id="t-bible">Bible reading</label>
+        <div class="grid2">
+          <div class="field" style="margin:0"><label id="t-testament">Testament</label>
+            <select id="f-testament"><option value=""></option><option value="old" id="o-ot"></option><option value="new" id="o-nt"></option></select>
+          </div>
+          <div class="field" style="margin:0"><label id="t-book">Book</label>
+            <select id="f-book"><option value=""></option></select>
+          </div>
+          <div class="field" style="margin:0"><label id="t-chapter">Chapter</label>
+            <input id="f-chapter" type="number" min="1" max="150" inputmode="numeric">
+          </div>
+        </div>
+      </div>
+      <div class="field"><label id="t-books">Spiritual books</label><input id="f-books" type="text"></div>
+      <div class="field"><label id="t-services">Services in church</label>
+        <div id="svc-rows"></div>
+        <button class="btn ghost small" id="svc-add" type="button"></button>
+      </div>
+      <div class="p-actions2">
+        <button class="btn small" type="submit" id="saveSpirit">Save</button>
+        <button class="btn ghost small" id="cancelSpirit" type="button">Cancel</button>
+      </div>
+    </form>
+
+    <div class="p-empty" id="p-empty" hidden><p id="p-empty-h"></p></div>
+    <p class="note" id="p-note"></p>
+  </aside>
+
+<script>
+const T = {
+  en:{h:"Abouna dashboard",s:"Confessions · 30 minutes each",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People whose last confession is overdue. Tap a name to open the card.",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",share:"Share",bookedToday:"Booked today",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Abouna Bishoy, 30 minutes: "+u;},msg:function(n,d,t){return "Hello "+n+", your confession is booked for "+d+" at "+t+" with Abouna Bishoy. Add it to your calendar here: [link]. To cancel: [link]. Contact: 01281480010";}},
+  ar:{h:"لوحة أبونا",s:"الاعترافات · ٣٠ دقيقة",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+n},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",share:"شارك",bookedToday:"محجوز النهارده",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا بيشوي، ٣٠ دقيقة: "+u;},msg:function(n,d,t){return "أهلاً "+n+"، تم حجز اعتراف يوم "+d+" الساعة "+t+" مع أبونا بيشوي. ضيفه للتقويم من هنا: [link]. للإلغاء: [link]. للتواصل: 01281480010";}}
+};
+let lang = localStorage.getItem("e3traf_lang") || "en";
+const bookings = [
+  {name:"Mina Adel", phone:"01012345678", at:"17:00", end:"17:30"},
+  {name:"Mariam Samir", phone:"01198765432", at:"17:30", end:"18:00"},
+  {name:"Bishoy Nabil", phone:"01234567890", at:"18:30", end:"19:00"},
+  {name:"Verena Hany", phone:"01098761234", at:"19:00", end:"19:30"},
+  {name:"Fady Samir", phone:"01001112233", at:"19:30", end:"20:00"}
+];
+const fmt=(t)=>{const h=+t.slice(0,2), m=+t.slice(3,5); const d=new Date(2000,0,1,h,m);
+  return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true}).format(d);};
+
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t.h;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-h",t.h); set("t-s",t.s); set("t-loginT",t.loginT); set("t-loginH",t.loginH);
+  set("t-email",t.email); set("t-pass",t.pass); set("t-demo",t.demo);
+  set("tabToday",t.today); set("tabSlots",t.slots); set("t-todayT",t.todayT);
+  set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
+  set("t-slotsH",t.slotsH); set("t-day",t.day); set("t-busyH",t.busyH);
+  set("tabKids",t.kids); set("t-kidsT",t.kidsT); set("t-kidsH",t.kidsH); set("t-searchL",t.searchL);
+  const ks=document.getElementById("kidsSearch"); if(ks){ ks.placeholder=t.searchPh; if(ks.getAttribute("aria-label")!==t.searchPh) ks.setAttribute("aria-label",t.searchPh); }
+  set("tabLate",t.late); set("t-lateT",t.lateT); set("t-lateH",t.lateH);
+  set("t-lgY",t.lgY); set("t-lgO",t.lgO); set("t-lgR",t.lgR);
+  set("t-filterHint",t.filterHint);
+  set("t-from",t.from); set("t-to",t.to); set("gen",t.create);
+  document.getElementById("whoami").innerHTML = t.who + " · <a href=\"#\" id=\"signOut\">" + t.signout + "</a>";
+  const shown=bookings.filter(function(b){ return matchesFilter(b.phone); });
+  set("range", shown.length ? fmt(shown[0].at)+" – "+fmt(shown[shown.length-1].end) : "\u2014");
+  set("cntBook",new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(shown.length));
+  const tEmpty=document.getElementById("todayEmpty");
+  tEmpty.hidden = shown.length>0;
+  tEmpty.textContent = t.noMatch;
+  document.getElementById("langBtn").textContent = lang==="en"?"العربية":"English";
+  const sb=document.getElementById("shareBtn");
+  sb.textContent=t.share; sb.setAttribute("aria-label",t.share); sb.setAttribute("data-href", shareHref());
+  const list=document.getElementById("list"); list.innerHTML="";
+  shown.forEach(b=>{
+    const row=document.createElement("div"); row.className="row";
+    const st0=attOf(b.phone);
+    const att=document.createElement("button"); att.type="button"; att.className="att";
+    att.setAttribute("data-state", st0||"none");
+    att.setAttribute("aria-pressed", st0?"true":"false");
+    att.setAttribute("aria-label", b.name+": "+(st0==="came"?t.attCame:(st0==="no"?t.attNo:t.attNone)));
+    att.innerHTML='<span class="blank"></span><svg class="chk" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6L9 17l-5-5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg><svg class="x" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round"/></svg>';
+    att.onclick=function(ev){ ev.stopPropagation(); cycleAtt(b.phone); };
+    const time=document.createElement("div"); time.className="time"; time.textContent=fmt(b.at)+" – "+fmt(b.end);
+    const who=document.createElement("div"); who.className="who";
+    const nm=document.createElement("b"); nm.textContent=b.name;
+    const ph=document.createElement("span"); ph.textContent=b.phone;
+    who.append(nm,ph);
+    const delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="del";
+    delBtn.setAttribute("aria-label", t.delAria(b.name));
+    delBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg>';
+    delBtn.onclick=function(ev){ ev.stopPropagation(); askDelete(b.phone); };
+    const a=document.createElement("a"); a.className="wa"; a.target="_blank"; a.rel="noopener";
+    a.href="https://wa.me/"+waNum(b.phone)+"?text="+encodeURIComponent(T[lang].msg(b.name,fmt(b.at),fmt(b.at)));
+    a.innerHTML='<svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm5.3 14.1c-.2.6-1.2 1.2-1.7 1.2-.5.1-1 .1-1.7-.1a11 11 0 0 1-3.4-1.9 12 12 0 0 1-2.4-3c-.3-.6-.5-1.2-.4-1.7.1-.5.7-1.4 1.2-1.6.3-.1.6-.1.8 0 .2 0 .4.1.5.4l.7 1.6c.1.2 0 .4-.1.6l-.4.5c-.1.2-.2.3 0 .6.4.7 1.4 1.9 2.5 2.4.3.1.4.1.6-.1l.5-.6c.2-.2.4-.2.6-.1l1.6.8c.3.1.4.3.4.5 0 .1 0 .5-.2.9z"/></svg>';
+    row.append(att,time,who,delBtn,a);
+    row.tabIndex=0; row.setAttribute("role","button");
+    row.setAttribute("aria-label", b.name+", "+fmt(b.at));
+    row.onclick=(ev)=>{ if(ev.target.closest("a")) return; openPerson(b.phone,b.name); };
+    row.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(b.phone,b.name); } };
+    list.appendChild(row);
+  });
+  renderMade();
+  renderSlotBooked();
+  renderKids();
+  renderLate();
+  renderFilter();
+  paintSheet();
+}
+const PUBLIC_URL="https://antonymohab.github.io/e3traf-booking/";
+function shareHref(){ return "https://wa.me/?text="+encodeURIComponent(T[lang].shareMsg(PUBLIC_URL)); }
+let delPhone=null;
+function askDelete(phone){
+  const b=bookings.find(function(x){ return x.phone===phone; });
+  if(!b) return;
+  const t=T[lang];
+  delPhone=phone;
+  document.getElementById("delTitle").textContent=t.delTitle;
+  document.getElementById("delText").textContent=t.delText(b.name, fmt(b.at)+" \u2013 "+fmt(b.end));
+  document.getElementById("delYes").textContent=t.delYes;
+  document.getElementById("delNo").textContent=t.delNo;
+  document.getElementById("delBackdrop").hidden=false;
+  document.getElementById("delBox").hidden=false;
+  document.getElementById("delNo").focus();
+}
+function closeDelete(){
+  delPhone=null;
+  document.getElementById("delBackdrop").hidden=true;
+  document.getElementById("delBox").hidden=true;
+}
+function confirmDelete(){
+  if(!delPhone) return;
+  const i=bookings.findIndex(function(x){ return x.phone===delPhone; });
+  if(i>=0) bookings.splice(i,1);
+  /* the Google Calendar event for this booking is removed here once the calendar is connected */
+  const wasOpen=openPhone===delPhone;
+  closeDelete();
+  if(wasOpen) closeSheet();
+  paint();
+}
+function renderSlotBooked(){
+  const box=document.getElementById("slotBooked"); if(!box) return;
+  const t=T[lang];
+  box.innerHTML="";
+  if(!bookings.length) return;
+  const h=document.createElement("p"); h.className="hint"; h.style.margin="16px 0 0"; h.textContent=t.bookedToday;
+  box.appendChild(h);
+  bookings.slice().sort(function(a,b){ return a.at.localeCompare(b.at); }).forEach(function(b){
+    const row=document.createElement("div"); row.className="lrow";
+    const time=document.createElement("div"); time.className="time"; time.textContent=fmt(b.at)+" \u2013 "+fmt(b.end);
+    const who=document.createElement("div"); who.className="who";
+    const nm=document.createElement("b"); nm.textContent=b.name; who.appendChild(nm);
+    const delBtn=document.createElement("button"); delBtn.type="button"; delBtn.className="del";
+    delBtn.setAttribute("aria-label", t.delAria(b.name));
+    delBtn.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3h6l1 2h4v2H4V5h4l1-2zm-3 6h12l-1 12H7L6 9z"/></svg>';
+    delBtn.onclick=function(){ askDelete(b.phone); };
+    row.append(time,who,delBtn);
+    box.appendChild(row);
+  });
+}
+function renderMade(){
+  const made=document.getElementById("made"); made.innerHTML="";
+  const f=document.getElementById("from").value||"17:00";
+  const t=document.getElementById("to").value||"20:00";
+  const toMin=v=>{const p=v.split(":"); return (+p[0])*60+(+p[1]);};
+  for(let m=toMin(f); m+30<=toMin(t); m+=30){
+    const hh=String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
+    const c=document.createElement("span"); c.className="chip";
+    c.appendChild(document.createTextNode(fmt(hh+":"+mm)+" – "));
+    const x=document.createElement("button"); x.type="button"; x.textContent="\u00d7"; x.onclick=()=>c.remove();
+    c.appendChild(x); made.appendChild(c);
+  }
+}
+
+const people = {
+  "01012345678": {status:"student", org:"Ain Shams University, Faculty of Engineering", major:"Mechatronics engineering", hobbies:"Football, reading", photo:null, visits:["2026-11-14","2026-10-03"],
+    communion:"Every Saturday", bible:{t:"new",book:"jhn",ch:"3"}, books:"Yes, biographies of the saints", services:[{key:"sunday_school",note:"خادم على رابعة ابتدائي"},{key:"scouts",note:"مرحلة أشبال"}]},
+  "01198765432": {status:"working", org:"Banque Misr, Nasr City branch", major:"Customer service", hobbies:"Cooking, long walks", photo:null, visits:["2026-11-21"],
+    communion:"Every other Saturday", bible:{t:"new",book:"mat",ch:""}, books:"Sometimes", services:null},
+  "01234567890": {status:"student", org:"Faculty of Pharmacy, Cairo University", major:"Pharmacy", hobbies:"", photo:null, visits:[],
+    communion:"", bible:null, books:"", services:null},
+  "01098761234": {status:null, org:null, major:null, hobbies:null, photo:null, visits:[],
+    communion:"", bible:null, books:"", services:null},
+  "01001112233": {displayName:"Fady Samir", status:"working", org:"Elsewedy Electric", major:"Accountant", hobbies:"Chess", photo:null, visits:["2026-09-20"],
+    communion:"Every Saturday", bible:{t:"old",book:"psa",ch:"23"}, books:"Yes", services:[{key:"hymns",note:""}]},
+  "01002223344": {displayName:"Peter Magdy", status:"student", org:"Faculty of Engineering, Cairo University", major:"Civil engineering", hobbies:"Running", photo:null, visits:["2026-09-07"],
+    communion:"Once a month", bible:{t:"new",book:"rom",ch:"12"}, books:"No", services:null},
+  "01003334455": {displayName:"Kirollos Adel", status:"working", org:"Freelance designer", major:"Graphic design", hobbies:"Photography", photo:null, visits:["2026-07-15"],
+    communion:"Rarely", bible:null, books:"No", services:[{key:"other",name:"خدمة الإنترنت",note:"إدارة صفحة الكنيسة"}]},
+  "01004445566": {displayName:"Marina Wagih", status:"student", org:"Faculty of Arts, Ain Shams University", major:"History", hobbies:"Reading novels", photo:null, visits:["2026-06-01"],
+    communion:"", bible:{t:"new",book:"luk",ch:""}, books:"Sometimes", services:[{key:"bible_study",note:""}]}
+};
+const LATE = { yellow: 61, orange: 90, red: 121 }; // days since the last confession; a month counts as 30 days. yellow: >2 months (61-89), orange: 3 to 4 months (90-120), red: >4 months (121+)
+function daysSince(iso){ return Math.round((new Date(todayISO()) - new Date(iso+"T12:00:00"))/86400000); }
+function lastPast(p){ const past=(p.visits||[]).filter(d=>d<todayISO()).sort().reverse(); return past[0]||null; }
+function lastConfession(p){ const all=(p.visits||[]).filter(d=>d<=todayISO()).sort().reverse(); return all[0]||null; }
+function band(days){ if(days>=LATE.red) return "red"; if(days>=LATE.orange) return "orange"; if(days>=LATE.yellow) return "yellow"; return null; }
+let FILTER=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_filter")||"[]"); }catch(e){ return []; } })();
+function saveFilter(){ try{ localStorage.setItem("e3traf_filter", JSON.stringify(FILTER)); }catch(e){} }
+function bandOf(ph){ const p=people[ph]; if(!p) return null; const last=lastConfession(p); return last? band(daysSince(last)) : null; }
+function matchesFilter(ph){ if(!FILTER.length) return true; const b=bandOf(ph); return !!b && FILTER.indexOf(b)>=0; }
+function bandLabel(b){ const t=T[lang]; return b==="yellow"?t.lgY:(b==="orange"?t.lgO:t.lgR); }
+function renderFilter(){
+  const t=T[lang], bar=document.getElementById("filterBar");
+  document.querySelectorAll(".lchip").forEach(function(c){
+    c.setAttribute("aria-pressed", FILTER.indexOf(c.getAttribute("data-band"))>=0 ? "true":"false");
+  });
+  if(!FILTER.length){ bar.hidden=true; return; }
+  bar.hidden=false;
+  document.getElementById("filterText").innerHTML="<b>"+t.filtered+"</b> "+FILTER.map(bandLabel).join(" \u00b7 ");
+  document.getElementById("filterClear").textContent=t.clearFilter;
+}
+document.querySelectorAll(".lchip").forEach(function(c){
+  c.onclick=function(){
+    const b=c.getAttribute("data-band");
+    const i=FILTER.indexOf(b);
+    if(i>=0) FILTER.splice(i,1); else FILTER.push(b);
+    saveFilter(); paint();
+  };
+});
+document.getElementById("filterClear").onclick=function(){ FILTER=[]; saveFilter(); paint(); };
+function isEmpty(p){ return !p.status && !p.org && !p.major && !p.hobbies && !p.communion && !(p.bible&&p.bible.book) && !p.books && !(p.services&&p.services.length); }
+function kidName(ph){ const b=bookings.find(function(x){ return x.phone===ph; }); return (b&&b.name)||(people[ph]||{}).displayName||ph; }
+function renderKids(){
+  const t=T[lang], box=document.getElementById("kidsList"); if(!box) return; box.innerHTML="";
+  const raw=(document.getElementById("kidsSearch").value||"").trim();
+  const q=raw.toLowerCase(), qd=raw.replace(/[^0-9]/g,"");
+  let rows=Object.keys(people).map(function(ph){ return {phone:ph, name:kidName(ph), p:people[ph]}; })
+    .filter(function(r){ return matchesFilter(r.phone); });
+  if(q) rows=rows.filter(function(r){ return r.name.toLowerCase().indexOf(q)>=0 || (qd && r.phone.replace(/[^0-9]/g,"").indexOf(qd)>=0); });
+  rows.sort(function(a,b){ return a.name.localeCompare(b.name, lang==="ar"?"ar":"en"); });
+  const empty=document.getElementById("kidsEmpty");
+  empty.hidden=rows.length>0;
+  empty.textContent=(q||FILTER.length)?t.kidsNone:t.never;
+  rows.forEach(function(r){
+    const row=document.createElement("div"); row.className="drow"; row.tabIndex=0; row.setAttribute("role","button");
+    row.setAttribute("aria-label", r.name+", "+r.phone);
+    const av=document.createElement("div"); av.className="av";
+    if(r.p.photo){ const img=document.createElement("img"); img.src=r.p.photo; img.alt=""; av.appendChild(img); }
+    else av.textContent=initials(r.name);
+    const who=document.createElement("div"); who.className="who";
+    const nm=document.createElement("b"); nm.textContent=r.name;
+    const sub=document.createElement("span"); sub.textContent=r.phone;
+    who.append(nm,sub);
+    const bd=bandOf(r.phone);
+    if(bd){ const dot=document.createElement("i"); dot.className="dot "+bd; row.append(av,who,dot); } else { row.append(av,who); }
+    row.onclick=function(){ openPerson(r.phone,r.name); };
+    row.onkeydown=function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(r.phone,r.name); } };
+    box.appendChild(row);
+  });
+  document.getElementById("kidsNote").textContent=t.demoNote;
+}
+function renderLate(){
+  const t=T[lang], box=document.getElementById("lateList"); box.innerHTML="";
+  const rows=Object.keys(people).map(ph=>{
+    const p=people[ph], last=lastConfession(p);
+    return last? {phone:ph, name:(bookings.find(b=>b.phone===ph)||{}).name || p.displayName || ph, last:last, days:daysSince(last)} : null;
+  }).filter(Boolean).filter(r=>band(r.days))
+    .filter(r=>!FILTER.length || FILTER.indexOf(band(r.days))>=0)
+    .sort((a,b)=>b.days-a.days);
+  if(!rows.length){
+    const p=document.createElement("p"); p.className="hint"; p.textContent=(FILTER.length?t.noMatch:t.never); box.appendChild(p);
+  }
+  rows.forEach(r=>{
+    const row=document.createElement("div"); row.className="lrow"; row.tabIndex=0;
+    row.setAttribute("role","button");
+    const dot=document.createElement("i"); dot.className="dot "+band(r.days);
+    const who=document.createElement("div"); who.className="who";
+    const nm=document.createElement("b"); nm.textContent=r.name;
+    const sub=document.createElement("span"); sub.textContent=t.lastConf+" "+fmtDate(r.last)+" · "+rel(r.last);
+    who.append(nm,sub);
+    const flag=document.createElement("span"); flag.className="flag "+band(r.days); flag.textContent=t.daysLate(num(r.days));
+    row.append(dot,who,flag);
+    row.onclick=()=>openPerson(r.phone,r.name);
+    row.onkeydown=(ev)=>{ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); openPerson(r.phone,r.name); } };
+    box.appendChild(row);
+  });
+  document.getElementById("lateNote").textContent=t.demoNote;
+}
+const BIBLE = { old: [{k:"gen",ar:"التكوين",en:"Genesis"},{k:"exo",ar:"الخروج",en:"Exodus"},{k:"lev",ar:"اللاويين",en:"Leviticus"},{k:"num",ar:"العدد",en:"Numbers"},{k:"deu",ar:"التثنية",en:"Deuteronomy"},{k:"jos",ar:"يشوع",en:"Joshua"},{k:"jdg",ar:"القضاة",en:"Judges"},{k:"rut",ar:"راعوث",en:"Ruth"},{k:"1sa",ar:"صموئيل الأول",en:"1 Samuel"},{k:"2sa",ar:"صموئيل الثاني",en:"2 Samuel"},{k:"1ki",ar:"الملوك الأول",en:"1 Kings"},{k:"2ki",ar:"الملوك الثاني",en:"2 Kings"},{k:"1ch",ar:"أخبار الأيام الأول",en:"1 Chronicles"},{k:"2ch",ar:"أخبار الأيام الثاني",en:"2 Chronicles"},{k:"ezr",ar:"عزرا",en:"Ezra"},{k:"neh",ar:"نحميا",en:"Nehemiah"},{k:"tob",ar:"طوبيا",en:"Tobit"},{k:"jdt",ar:"يهوديت",en:"Judith"},{k:"est",ar:"أستير + التتمة",en:"Esther"},{k:"job",ar:"أيوب",en:"Job"},{k:"psa",ar:"المزامير + مز 151",en:"Psalms"},{k:"pro",ar:"الأمثال",en:"Proverbs"},{k:"ecc",ar:"الجامعة",en:"Ecclesiastes"},{k:"sng",ar:"نشيد الأناشيد",en:"Song of Songs"},{k:"wis",ar:"الحكمة",en:"Wisdom"},{k:"sir",ar:"يشوع بن سيراخ",en:"Sirach"},{k:"isa",ar:"إشعياء",en:"Isaiah"},{k:"jer",ar:"إرميا",en:"Jeremiah"},{k:"lam",ar:"مراثي إرميا",en:"Lamentations"},{k:"bar",ar:"باروخ",en:"Baruch"},{k:"ezk",ar:"حزقيال",en:"Ezekiel"},{k:"dan",ar:"دانيال + التتمة",en:"Daniel"},{k:"hos",ar:"هوشع",en:"Hosea"},{k:"jol",ar:"يوئيل",en:"Joel"},{k:"amo",ar:"عاموس",en:"Amos"},{k:"oba",ar:"عوبديا",en:"Obadiah"},{k:"jon",ar:"يونان",en:"Jonah"},{k:"mic",ar:"ميخا",en:"Micah"},{k:"nam",ar:"ناحوم",en:"Nahum"},{k:"hab",ar:"حبقوق",en:"Habakkuk"},{k:"zep",ar:"صفنيا",en:"Zephaniah"},{k:"hag",ar:"حجي",en:"Haggai"},{k:"zec",ar:"زكريا",en:"Zechariah"},{k:"mal",ar:"ملاخي",en:"Malachi"},{k:"1ma",ar:"المكابيين الأول",en:"1 Maccabees"},{k:"2ma",ar:"المكابيين الثاني",en:"2 Maccabees"}], new: [{k:"mat",ar:"متى",en:"Matthew"},{k:"mrk",ar:"مرقس",en:"Mark"},{k:"luk",ar:"لوقا",en:"Luke"},{k:"jhn",ar:"يوحنا",en:"John"},{k:"act",ar:"أعمال الرسل",en:"Acts"},{k:"rom",ar:"رومية",en:"Romans"},{k:"1co",ar:"كورنثوس الأولى",en:"1 Corinthians"},{k:"2co",ar:"كورنثوس الثانية",en:"2 Corinthians"},{k:"gal",ar:"غلاطية",en:"Galatians"},{k:"eph",ar:"أفسس",en:"Ephesians"},{k:"php",ar:"فيلبي",en:"Philippians"},{k:"col",ar:"كولوسي",en:"Colossians"},{k:"1th",ar:"تسالونيكي الأولى",en:"1 Thessalonians"},{k:"2th",ar:"تسالونيكي الثانية",en:"2 Thessalonians"},{k:"1ti",ar:"تيموثاوس الأولى",en:"1 Timothy"},{k:"2ti",ar:"تيموثاوس الثانية",en:"2 Timothy"},{k:"tit",ar:"تيطس",en:"Titus"},{k:"phm",ar:"فليمون",en:"Philemon"},{k:"heb",ar:"العبرانيين",en:"Hebrews"},{k:"jas",ar:"يعقوب",en:"James"},{k:"1pe",ar:"بطرس الأولى",en:"1 Peter"},{k:"2pe",ar:"بطرس الثانية",en:"2 Peter"},{k:"1jn",ar:"يوحنا الأولى",en:"1 John"},{k:"2jn",ar:"يوحنا الثانية",en:"2 John"},{k:"3jn",ar:"يوحنا الثالثة",en:"3 John"},{k:"jud",ar:"يهوذا",en:"Jude"},{k:"rev",ar:"الرؤيا",en:"Revelation"}] };
+let CUSTOM_SVC=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_svc")||"[]"); }catch(e){ return []; } })();
+function saveCustomSvc(){ try{ localStorage.setItem("e3traf_svc", JSON.stringify(CUSTOM_SVC)); }catch(e){} }
+function allServices(){ return SERVICES.concat(CUSTOM_SVC.map(function(x){ return {k:x.k, ar:x.name, en:x.name}; })); }
+function addCustomSvc(name){
+  name=(name||"").trim(); if(!name) return "";
+  const ex=CUSTOM_SVC.find(function(x){ return x.name===name; });
+  if(ex) return ex.k;
+  const k="c"+Date.now().toString(36);
+  CUSTOM_SVC.push({k:k,name:name}); saveCustomSvc();
+  return k;
+}
+const SERVICES = [{k:"sunday_school",ar:"خدمة مدارس الأحد",en:"Sunday school"},{k:"bible_study",ar:"درس كتاب",en:"Bible study"},{k:"hymns",ar:"درس ألحان",en:"Hymns class"},{k:"scouts",ar:"كشافة",en:"Scouts"},{k:"matthew25",ar:"خدمة متى 25",en:"Matthew 25 service"},{k:"youssef",ar:"خدمة يوسف النجار",en:"St Joseph service"},{k:"other",ar:"أخرى",en:"Other"}];
+const PHOTOS=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_photos")||"{}"); }catch(e){ return {}; } })();
+function savePhotos(){ try{ localStorage.setItem("e3traf_photos", JSON.stringify(PHOTOS)); }catch(e){} }
+Object.keys(PHOTOS).forEach(function(ph){ if(people[ph]) people[ph].photo=PHOTOS[ph]; });
+const ATT=(function(){ try{ const v=JSON.parse(localStorage.getItem("e3traf_att")||"{}"); const td=new Date().toISOString().slice(0,10); return (v&&v.date===td)?(v.map||{}):{}; }catch(e){ return {}; } })();
+function saveAtt(){ try{ localStorage.setItem("e3traf_att", JSON.stringify({date:new Date().toISOString().slice(0,10), map:ATT})); }catch(e){} }
+function attOf(ph){ return ATT[ph]||null; }
+function setAtt(ph,state){
+  const p=people[ph]||(people[ph]=blankPerson());
+  if(state) ATT[ph]=state; else delete ATT[ph];
+  const td=new Date().toISOString().slice(0,10);
+  p.visits=(p.visits||[]).filter(function(d){ return d!==td; });
+  if(state==="came") p.visits.push(td);
+  saveAtt();
+}
+function cycleAtt(ph){
+  const s=attOf(ph);
+  setAtt(ph, s===null ? "came" : (s==="came" ? "no" : null));
+  paint();
+  if(openPhone===ph) paintSheet();
+}
+function cropToDataURL(file, cb){
+  const rd=new FileReader();
+  rd.onload=function(){
+    const img=new Image();
+    img.onload=function(){
+      const S=256, cv=document.createElement("canvas"); cv.width=S; cv.height=S;
+      const ctx=cv.getContext("2d");
+      const m=Math.min(img.width,img.height);
+      ctx.drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,S,S);
+      cb(cv.toDataURL("image/jpeg",0.85));
+    };
+    img.src=rd.result;
+  };
+  rd.readAsDataURL(file);
+}
+function waNum(ph){
+  const d=(ph||"").replace(/\D/g,"");
+  if(!d) return "";
+  if(d.startsWith("00")) return d.slice(2);
+  if(d.startsWith("20")) return d;
+  if(d.startsWith("0")) return "2"+d;
+  return d;
+}
+function bookOf(key){ return BIBLE.old.concat(BIBLE.new).find(b=>b.k===key)||null; }
+function bookName(b){ return lang==="ar" ? b.ar : b.en; }
+function bibleText(p){
+  const b=p.bible;
+  if(!b || !b.book) return "";
+  const bk=bookOf(b.book);
+  if(!bk) return "";
+  const parts=[bookName(bk)];
+  if(b.ch) parts.push(b.ch);
+  return parts.join(" \u00b7 ");
+}
+function serviceName(sv){
+  if(!sv || !sv.key) return "";
+  if(sv.key==="other") return (sv.name||"").trim() || T[lang].other;
+  const row=allServices().find(x=>x.k===sv.key);
+  if(row) return lang==="ar"?row.ar:row.en;
+  return (sv.name||"").trim();
+}
+function servicesText(p){
+  const list=p.services;
+  if(!list || !list.length) return "";
+  const lines=[];
+  list.forEach(sv=>{
+    const name=serviceName(sv);
+    if(!name) return;
+    const note=(sv.note||"").trim();
+    lines.push(note ? name+" \u00b7 "+note : name);
+  });
+  return lines.join("\n");
+}
+let openPhone = null, openName = null;
+const todayISO = () => new Date().toISOString().slice(0,10);
+const loc = () => lang==="ar" ? "ar-EG" : "en-GB";
+const num = (n) => new Intl.NumberFormat(loc()).format(n);
+const fmtDate = (iso) => new Intl.DateTimeFormat(loc(),{day:"numeric",month:"short",year:"numeric"}).format(new Date(iso+"T12:00:00"));
+function ord(n){ const s=["th","st","nd","rd"], v=n%100; return n+(s[(v-20)%10]||s[v]||s[0]); }
+function rel(iso){
+  const days = Math.round((new Date(todayISO()) - new Date(iso+"T12:00:00"))/86400000);
+  const rf = new Intl.RelativeTimeFormat(lang==="ar"?"ar":"en",{numeric:"auto"});
+  if(days < 14) return rf.format(-days,"day");
+  if(days < 70) return rf.format(-Math.round(days/7),"week");
+  return rf.format(-Math.round(days/30),"month");
+}
+function personOf(b){ if(!people[b.phone]) people[b.phone]={status:null,org:null,major:null,hobbies:null,photo:null,visits:[]}; return people[b.phone]; }
+function initials(name){ return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(""); }
+function historyLine(p){
+  const t=T[lang];
+  const last=lastConfession(p);
+  if(!last) return t.firstVisit;
+  const past=(p.visits||[]).filter(d=>d<todayISO());
+  return t.lastSeen(fmtDate(last), rel(last), t.visitN(past.length+1));
+}
+function fillBookSelect(testament, selected){
+  const sel=document.getElementById("f-book");
+  sel.innerHTML="";
+  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
+  const list=BIBLE[testament]||[];
+  list.forEach(b=>{ const o=document.createElement("option"); o.value=b.k; o.textContent=bookName(b); sel.appendChild(o); });
+  sel.value=selected||"";
+  sel.disabled=!testament;
+}
+function fillBiblePickers(p){
+  const b=p.bible||{};
+  document.getElementById("f-testament").value=b.t||"";
+  fillBookSelect(b.t||"", b.book||"");
+  document.getElementById("f-chapter").value=b.ch||"";
+}
+function fillSvcSelect(sel, selected){
+  const t=T[lang];
+  sel.innerHTML="";
+  const blank=document.createElement("option"); blank.value=""; sel.appendChild(blank);
+  allServices().forEach(function(x){ const o=document.createElement("option"); o.value=x.k; o.textContent=(lang==="ar"?x.ar:x.en); sel.appendChild(o); });
+  const nw=document.createElement("option"); nw.value="__new"; nw.textContent="+ "+t.newService; sel.appendChild(nw);
+  sel.value=selected||"";
+}
+function svcRow(item){
+  const t=T[lang];
+  const row=document.createElement("div"); row.className="svc-row";
+  const sel=document.createElement("select"); sel.className="svc-key";
+  fillSvcSelect(sel, (item&&item.key)||"");
+  const nm=document.createElement("input"); nm.type="text"; nm.className="svc-name";
+  nm.placeholder=t.otherName; nm.value=(item&&item.name)||"";
+  const nt=document.createElement("input"); nt.type="text"; nt.className="svc-note";
+  nt.placeholder=t.notePh; nt.value=(item&&item.note)||"";
+  const x=document.createElement("button"); x.type="button"; x.className="svc-x";
+  x.textContent="\u00d7"; x.setAttribute("aria-label",t.remove);
+  x.onclick=function(){ row.remove(); };
+  const syncName=function(){
+    const k=sel.value;
+    const show=(k==="other"||k==="__new");
+    nm.hidden=!show; row.classList.toggle("has-other",show);
+    nm.placeholder=(k==="__new")?t.newServiceName:t.otherName;
+    if(k==="__new"){ nm.value=""; nm.focus(); }
+  };
+  const commitNew=function(){
+    if(sel.value!=="__new") return;
+    const name=(nm.value||"").trim();
+    if(!name) return;
+    const k=addCustomSvc(name);
+    fillSvcSelect(sel,k);
+    row.classList.remove("has-other"); nm.hidden=true; nm.value="";
+  };
+  nm.onblur=commitNew;
+  nm.onkeydown=function(ev){ if(ev.key==="Enter"){ ev.preventDefault(); commitNew(); } };
+  sel.onchange=syncName; syncName();
+  row.append(sel,nm,nt,x);
+  return row;
+}
+function renderServiceRows(list){
+  const box=document.getElementById("svc-rows");
+  box.innerHTML="";
+  (list||[]).forEach(it=>box.appendChild(svcRow(it)));
+  document.getElementById("svc-add").textContent=T[lang].addService;
+}
+function fillServicePicker(p){ renderServiceRows(p.services||[]); }
+function readServiceRows(){
+  const out=[];
+  document.querySelectorAll("#svc-rows .svc-row").forEach(function(row){
+    const sel=row.querySelector(".svc-key");
+    const nm=row.querySelector(".svc-name");
+    const nt=row.querySelector(".svc-note");
+    let k=sel.value;
+    if(k==="__new"){
+      const typed=(nm.value||"").trim();
+      if(!typed) return;
+      k=addCustomSvc(typed);
+    }
+    if(!k) return;
+    const note=(nt.value||"").trim();
+    let name="";
+    if(k==="other") name=(nm.value||"").trim();
+    else if(k.indexOf("c")===0) name=(allServices().find(function(x){ return x.k===k; })||{}).ar||"";
+    out.push({key:k, name:name, note:note});
+  });
+  return out;
+}
+document.getElementById("svc-add").onclick=()=>{
+  const box=document.getElementById("svc-rows");
+  box.appendChild(svcRow({key:"",note:""}));
+  const rows=box.querySelectorAll(".svc-row");
+  if(rows.length) rows[rows.length-1].querySelector(".svc-key").focus();
+};
+document.getElementById("f-testament").onchange=(ev)=>{ fillBookSelect(ev.target.value,""); };
+
+let editSec=null;
+function paintSheet(){
+  if(!openPhone) return;
+  const t=T[lang];
+  const b=bookings.find(x=>x.phone===openPhone);
+  const p=people[openPhone]||{visits:[]};
+  const name=b?b.name:(openName||openPhone);
+  document.getElementById("p-name").textContent=name;
+  document.getElementById("p-phone").textContent=openPhone;
+  document.querySelector(".p-phonerow").hidden=editPhone;
+  document.getElementById("form-phone").hidden=!editPhone;
+  const penP=document.getElementById("penPhone");
+  penP.setAttribute("aria-pressed", editPhone?"true":"false");
+  penP.setAttribute("aria-label", t.editPhone);
+  document.getElementById("t-phoneL").textContent=t.phoneL;
+  document.getElementById("savePhone").textContent=t.save;
+  document.getElementById("cancelPhone").textContent=t.cancel;
+  const av=document.getElementById("p-avatar"); av.innerHTML="";
+  if(p.photo){ const img=document.createElement("img"); img.src=p.photo; img.alt=""; av.appendChild(img); }
+  else av.textContent=initials(name);
+  document.getElementById("photoBtn").textContent=p.photo?t.changePhoto:t.photo;
+  const pdel=document.getElementById("photoDel"); pdel.textContent=t.remove; pdel.hidden=!p.photo;
+  av.setAttribute("aria-label",t.photo);
+  const call=document.getElementById("p-call"); call.textContent=t.call; call.href="tel:"+openPhone;
+  const wa=document.getElementById("p-wa");
+  wa.hidden=!b;
+  if(b){
+    wa.textContent=t.wa;
+    wa.href="https://wa.me/"+waNum(openPhone)+"?text="+encodeURIComponent(t.msg(name,fmtDate(todayISO()),fmt(b.at)));
+  }
+  const rows=document.getElementById("p-rows"); rows.innerHTML="";
+  [[t.status,p.status?t[p.status]:""],[t.org,p.org||""],[t.major,p.major||""],[t.hobbies,p.hobbies||""]].forEach(([label,val])=>{
+    const wrap=document.createElement("div"); wrap.className="prow";
+    const dt=document.createElement("dt"); dt.textContent=label;
+    const dd=document.createElement("dd"); dd.textContent=val||"\u2014";
+    if(!val) dd.className="empty";
+    wrap.append(dt,dd); rows.appendChild(wrap);
+  });
+  document.getElementById("t-spirit").textContent=t.spirit;
+  const last=lastConfession(p);
+  const srows=document.getElementById("p-srows"); srows.innerHTML="";
+  [[t.communion,p.communion||""],[t.bible,bibleText(p)],[t.books,p.books||""],[t.services,servicesText(p)],
+   [t.lastConf,last?(fmtDate(last)+" · "+rel(last)):t.never]].forEach(([label,val])=>{
+    const wrap=document.createElement("div"); wrap.className="prow";
+    const dt=document.createElement("dt"); dt.textContent=label;
+    const dd=document.createElement("dd"); dd.textContent=val||"\u2014";
+    if(!val) dd.className="empty";
+    wrap.append(dt,dd); srows.appendChild(wrap);
+  });
+  const empty=isEmpty(p);
+  const sec=editSec;
+  document.getElementById("p-rows").hidden=(sec==="personal");
+  document.getElementById("form-personal").hidden=(sec!=="personal");
+  document.getElementById("p-srows").hidden=(sec==="spirit");
+  document.getElementById("form-spirit").hidden=(sec!=="spirit");
+  const box=document.getElementById("p-empty");
+  box.hidden=!empty || sec!==null;
+  if(empty) document.getElementById("p-empty-h").textContent=t.noDetails+" "+t.photoLater;
+  document.getElementById("penPersonal").setAttribute("aria-pressed", sec==="personal"?"true":"false");
+  document.getElementById("penSpirit").setAttribute("aria-pressed", sec==="spirit"?"true":"false");
+  document.getElementById("penPersonal").setAttribute("aria-label", t.editPersonal);
+  document.getElementById("penSpirit").setAttribute("aria-label", t.editSpirit);
+  document.getElementById("p-note").textContent=t.demoNote;
+  const setTxt=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  setTxt("t-status",t.status); setTxt("t-org",t.org); setTxt("t-major",t.major); setTxt("t-hobbies",t.hobbies);
+  setTxt("t-communion",t.communion); setTxt("t-bible",t.bible); setTxt("t-books",t.books); setTxt("t-services",t.services);
+  setTxt("t-testament",t.testament); setTxt("t-book",t.book); setTxt("t-chapter",t.chapter); setTxt("t-other",t.other);
+  setTxt("o-ot",t.ot); setTxt("o-nt",t.nt);
+  setTxt("t-formspirit",t.spirit);
+  setTxt("o-student",t.student); setTxt("o-working",t.working);
+  setTxt("t-personal",t.personal); setTxt("savePersonal",t.save); setTxt("cancelPersonal",t.cancel);
+  setTxt("saveSpirit",t.save); setTxt("cancelSpirit",t.cancel);
+  document.getElementById("sheetClose").setAttribute("aria-label",t.close);
+  document.getElementById("f-status").value=p.status||"";
+  document.getElementById("f-org").value=p.org||"";
+  document.getElementById("f-major").value=p.major||"";
+  document.getElementById("f-hobbies").value=p.hobbies||"";
+  document.getElementById("f-communion").value=p.communion||"";
+  fillBiblePickers(p);
+  fillServicePicker(p);
+  document.getElementById("f-books").value=p.books||"";
+}
+let editPhone=false;
+function savePhoneNumber(raw){
+  if(!openPhone) return;
+  const t=T[lang];
+  const err=document.getElementById("phoneErr");
+  const digits=(raw||"").replace(/[^0-9]/g,"");
+  if(!/^01[0-9]{9}$/.test(digits)){ err.textContent=t.phoneBad; err.hidden=false; return; }
+  if(digits!==openPhone && people[digits]){ err.textContent=t.phoneTaken; err.hidden=false; return; }
+  if(digits===openPhone){ editPhone=false; paintSheet(); return; }
+  const old=openPhone;
+  people[digits]=people[old]||blankPerson();
+  delete people[old];
+  bookings.forEach(function(b){ if(b.phone===old) b.phone=digits; });
+  if(ATT[old]){ ATT[digits]=ATT[old]; delete ATT[old]; saveAtt(); }
+  if(PHOTOS[old]){ PHOTOS[digits]=PHOTOS[old]; delete PHOTOS[old]; savePhotos(); }
+  openPhone=digits;
+  editPhone=false;
+  paint();
+  paintSheet();
+}
+function openPerson(phone,name){
+  editPhone=false;
+  openPhone=phone; openName=name||null;
+  editSec=null;
+  paintSheet();
+  document.getElementById("backdrop").hidden=false;
+  document.getElementById("sheet").hidden=false;
+  document.getElementById("sheet").focus();
+}
+function closeSheet(){
+  openPhone=null;
+  document.getElementById("backdrop").hidden=true;
+  document.getElementById("sheet").hidden=true;
+  editSec=null;
+}
+const photoInput=document.getElementById("f-photo");
+function pickPhoto(){ if(openPhone) photoInput.click(); }
+document.getElementById("photoBtn").onclick=pickPhoto;
+document.getElementById("p-avatar").onclick=pickPhoto;
+document.getElementById("p-avatar").onkeydown=function(ev){ if(ev.key==="Enter"||ev.key===" "){ ev.preventDefault(); pickPhoto(); } };
+photoInput.onchange=function(){
+  const f=photoInput.files&&photoInput.files[0];
+  photoInput.value="";
+  if(!f||!openPhone) return;
+  const ph=openPhone;
+  cropToDataURL(f,function(data){
+    if(!people[ph]) people[ph]={status:null,org:null,major:null,hobbies:null,communion:"",bible:null,books:"",services:null,visits:[]};
+    people[ph].photo=data; PHOTOS[ph]=data; savePhotos();
+    if(openPhone===ph) paintSheet();
+  });
+};
+document.getElementById("photoDel").onclick=function(){
+  if(!openPhone) return;
+  const ph=openPhone;
+  if(people[ph]) delete people[ph].photo;
+  delete PHOTOS[ph]; savePhotos(); paintSheet();
+};
+document.getElementById("sheetClose").onclick=closeSheet;
+document.getElementById("backdrop").onclick=closeSheet;
+document.addEventListener("keydown",(ev)=>{ if(ev.key==="Escape" && openPhone) closeSheet(); });
+function blankPerson(){ return {status:null,org:null,major:null,hobbies:null,communion:"",bible:null,books:"",services:null,photo:null,visits:[]}; }
+document.getElementById("penPersonal").onclick=function(){ editSec = (editSec==="personal") ? null : "personal"; paintSheet(); if(editSec) document.getElementById("f-status").focus(); };
+document.getElementById("penPhone").onclick=function(){
+  editPhone = !editPhone;
+  if(editPhone){ const f=document.getElementById("f-phone"); f.value=openPhone; document.getElementById("phoneErr").hidden=true; }
+  paintSheet();
+  if(editPhone) document.getElementById("f-phone").focus();
+};
+document.getElementById("cancelPhone").onclick=function(){ editPhone=false; paintSheet(); };
+document.getElementById("form-phone").onsubmit=function(ev){ ev.preventDefault(); savePhoneNumber(document.getElementById("f-phone").value); };
+document.getElementById("penSpirit").onclick=function(){ editSec = (editSec==="spirit") ? null : "spirit"; paintSheet(); if(editSec) document.getElementById("f-communion").focus(); };
+document.getElementById("cancelPersonal").onclick=function(){ editSec=null; paintSheet(); };
+document.getElementById("cancelSpirit").onclick=function(){ editSec=null; paintSheet(); };
+document.getElementById("form-personal").onsubmit=function(ev){
+  ev.preventDefault();
+  if(!openPhone) return;
+  const p=people[openPhone]||(people[openPhone]=blankPerson());
+  p.status=document.getElementById("f-status").value||null;
+  p.org=document.getElementById("f-org").value.trim()||null;
+  p.major=document.getElementById("f-major").value.trim()||null;
+  p.hobbies=document.getElementById("f-hobbies").value.trim()||null;
+  editSec=null;
+  paintSheet();
+};
+document.getElementById("form-spirit").onsubmit=function(ev){
+  ev.preventDefault();
+  if(!openPhone) return;
+  const p=people[openPhone]||(people[openPhone]=blankPerson());
+  p.communion=document.getElementById("f-communion").value.trim()||"";
+  const tst=document.getElementById("f-testament").value;
+  const bk=document.getElementById("f-book").value;
+  const ch=document.getElementById("f-chapter").value.trim();
+  p.bible = (tst && bk) ? {t:tst, book:bk, ch:ch} : null;
+  p.books=document.getElementById("f-books").value.trim()||"";
+  const svc=readServiceRows();
+  p.services = svc.length ? svc : null;
+  editSec=null;
+  paintSheet();
+};
+document.getElementById("shareBtn").onclick=function(){ window.open(shareHref(),"_blank","noopener"); };
+document.getElementById("delYes").onclick=confirmDelete;
+document.getElementById("delNo").onclick=closeDelete;
+document.getElementById("delBackdrop").onclick=closeDelete;
+document.addEventListener("keydown",function(ev){ if(ev.key==="Escape" && !document.getElementById("delBox").hidden) closeDelete(); });
+document.getElementById("langBtn").onclick=()=>{lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); if(openPhone) paintSheet();};
+document.getElementById("signIn").onclick=()=>{
+  const e=document.getElementById("email").value.trim().toLowerCase();
+  const p=document.getElementById("pass").value;
+  if(e==="abouna@example.com" && p==="e3traf2026"){
+    document.getElementById("loginErr").hidden=true;
+    document.getElementById("login").hidden=true;
+    document.getElementById("app").hidden=false;
+  } else {
+    document.getElementById("loginErr").hidden=false;
+  }
+};
+const TABS={tabToday:"paneToday",tabSlots:"paneSlots",tabKids:"paneKids",tabLate:"paneLate"};
+function showTab(id){
+  Object.keys(TABS).forEach(k=>{
+    document.getElementById(k).classList.toggle("on",k===id);
+    document.getElementById(TABS[k]).hidden = (k!==id);
+  });
+}
+Object.keys(TABS).forEach(id=>{ document.getElementById(id).onclick=()=>showTab(id); });
+document.getElementById("gen").onclick=renderMade;
+document.getElementById("kidsSearch").oninput=renderKids;
+document.getElementById("kidsSearch").onsearch=renderKids;
+document.addEventListener("click",(ev)=>{ if(ev.target && ev.target.id==="signOut"){ ev.preventDefault(); document.getElementById("app").hidden=true; document.getElementById("login").hidden=false; } });
+document.getElementById("day").value=new Date().toISOString().slice(0,10);
+paint();
+</script>
+</body>
+</html>
