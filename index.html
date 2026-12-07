@@ -71,6 +71,7 @@
   .pickwrap .timescol{flex:1 1 240px;min-width:220px}
   .timescol h2{margin-top:0}
   .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .weekbar{font-size:12.5px;color:var(--muted);margin:0 0 14px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fbf7f0}
   .hdr-actions{display:flex;gap:8px;align-items:center}
   [hidden]{display:none !important}
   .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
@@ -90,6 +91,7 @@
 
   <section id="viewDays">
     <h2 class="sec" id="t-pickDay">Pick a day</h2>
+    <p class="weekbar" id="t-weekNote"></p>
     <div class="pickwrap">
       <div class="calcol"><div id="cal"></div></div>
       <div class="timescol">
@@ -216,8 +218,8 @@
 <script>
 const ABOUNA = {en:"Fr. Maximous Adel", ar:"أبونا مكسيموس عادل"};
 const T = {
-  en:{title:"Confession Booking",sub:"Fr. Maximous Adel",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u){return "Book a confession with Fr. Maximous Adel, 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا مكسيموس عادل",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u){return "احجز اعترافك مع أبونا مكسيموس عادل، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Fr. Maximous Adel",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u){return "Book a confession with Fr. Maximous Adel, 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا مكسيموس عادل",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u){return "احجز اعترافك مع أبونا مكسيموس عادل، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 function detectLang(){
   const q=new URLSearchParams(location.search).get("lang");
@@ -272,9 +274,23 @@ const nf=(n)=>new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(n);
 const iso=(d)=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00"};
 const key=(d)=>{ const p=cairoParts(d); return p.year+"-"+p.month+"-"+p.day; };
 
+function weekWindow(){
+  const t=cairoToday(), dayMs=86400000;
+  const base=Date.UTC(t.y,t.m,t.d);
+  const dow=new Date(base).getUTCDay();          // 0 Sunday .. 6 Saturday
+  const start=base-((dow+1)%7)*dayMs;            // back to the Saturday that opened this week
+  return {start:new Date(start), end:new Date(start+6*dayMs), today:new Date(base)};
+}
 function daysMap(){
   const map=new Map();
-  demoSlots().forEach(s=>{const k=key(s.start); if(!map.has(k)) map.set(k,{date:s.start,slots:[]}); map.get(k).slots.push(s);});
+  const wk=weekWindow();
+  const from=key(wk.start), to=key(wk.end), today=key(wk.today);
+  demoSlots().forEach(function(s){
+    const k=key(s.start);
+    if(k<from || k>to || k<today) return;        // public page only ever shows the current week, Saturday to Friday
+    if(!map.has(k)) map.set(k,{date:s.start,slots:[]});
+    map.get(k).slots.push(s);
+  });
   return [...map.values()];
 }
 
@@ -290,10 +306,13 @@ function paint(){
   set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
 
-  set("t-pickHint",t.pickHint);
   const days=daysMap();
   const open={};
   days.forEach(function(d){ if(d.slots.some(function(s){ return !s.taken; })) open[key(d.date)]=true; });
+  const anyOpen=Object.keys(open).length>0;
+  set("t-pickHint", anyOpen ? t.pickHint : t.weekEmpty);
+  const wk=weekWindow();
+  set("t-weekNote", t.weekNote(fmtDate(wk.start)+" – "+fmtDate(wk.end)));
   if(!calMonth){ const first=days.length?days[0].date:new Date(); const cp=cairoParts(first); calMonth=new Date(cp.year, (+cp.month)-1, 1); }
   MonthCal.render(document.getElementById("cal"),{
     month:calMonth,
@@ -350,6 +369,14 @@ document.getElementById("form").onsubmit=(e)=>{
   document.getElementById("calBtn").href=url;
   done.scrollIntoView({behavior:"smooth",block:"center"});
 };
+let weekKey=key(weekWindow().start);
+setInterval(function(){
+  const wk=weekWindow();
+  if(key(wk.start)===weekKey) return;
+  weekKey=key(wk.start);
+  if(openDay || !document.getElementById("form").hidden || !document.getElementById("done").hidden) return;
+  calMonth=null; paint();
+},60000);
 paint();
 </script>
 </body>
