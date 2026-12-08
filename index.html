@@ -446,7 +446,9 @@ function showErr(id,msg){
       new one, so the priest can confirm "this is his new number" himself.
       Example: Youssef Hany is stored with 012814810 and books with 01203036449.
    4. The phone matches but the name is different -> flag that the number belongs to someone else and let the
-      priest decide.
+      priest decide. This case is rare in practice: treat it as a warning only, not something the flow depends on.
+   The point of the lookup, in his words: when a person comes to confess, the priest should see who this is,
+   when they last confessed, and their details in front of him.
    Never merge, overwrite or create automatically on a partial match; the priest's confirmation settles it.
    When the database is connected, replace findPerson() with the real lookup by personKey(). */
 function personKey(){ return e164(); }
