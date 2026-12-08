@@ -438,12 +438,16 @@ function showErr(id,msg){
   if(msg){ el.textContent=msg; el.hidden=false; } else { el.hidden=true; el.textContent=""; }
 }
 /* IDENTITY: the normalised phone is the primary key that will match this person to their last confession.
-   Agreed design for the lookup, not built yet because there is no database:
-   - the phone is the primary identity, but not enough on its own: a person may change number or type a second one;
-   - when the normalised phone matches nobody, fall back to the name and show the priest a possible match
-     (a known person with the same two or three names) for him to confirm himself;
-   - never merge or assume automatically, and never hide that the phone did not match;
-   - when the phone does match, show the name next to it so the priest can see the two agree.
+   Agreed rules for the lookup, comments only: no matching is built yet and there is no database.
+   1. Neither the normalised phone nor the name matches anyone -> new person, create the record.
+   2. The phone matches -> tell the priest whose number it is and open that person's record. If the name on the
+      booking differs from the stored name, say so plainly rather than overwriting it.
+   3. The name matches but the phone is different -> show it as a possible match with the old number next to the
+      new one, so the priest can confirm "this is his new number" himself.
+      Example: Youssef Hany is stored with 012814810 and books with 01203036449.
+   4. The phone matches but the name is different -> flag that the number belongs to someone else and let the
+      priest decide.
+   Never merge, overwrite or create automatically on a partial match; the priest's confirmation settles it.
    When the database is connected, replace findPerson() with the real lookup by personKey(). */
 function personKey(){ return e164(); }
 function findPerson(key){ return null; /* TODO: phone first, then possible match by name, always confirmed by the priest */ }
