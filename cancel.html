@@ -96,7 +96,7 @@
 const TZ="Africa/Cairo";
 /* same priest list as the booking page and the dashboard; the link carries ?p=<id> */
 const PRIESTS=[
-  {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتر فؤاد"}, phone:"01281480010"},
+  {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتير فؤاد"}, phone:"01281480010"},
   {id:"youssef", name:{en:"Fr. Youssef Hanna", ar:"أبونا يوسف حنا"}, phone:"01000000000"}
 ];
 const qsp=new URLSearchParams(location.search);
@@ -117,7 +117,7 @@ const T={
       demoNote:"Demo only: bookings are not stored on a server yet, so this page cannot free the time on Abouna's dashboard by itself. Tap WhatsApp so he knows.",
       demoNote2:"Demo only: nothing was removed from Abouna's dashboard. The WhatsApp message is how he finds out until bookings are stored on a server.",
       waMsg:function(when,ref){return "Hello Abouna, I want to cancel my confession on "+when+" (reference "+ref+"). Thank you.";}},
-  ar:{h:"إلغاء اعتراف",sub:"أبونا فيلوباتر فؤاد",askT:"تحب تلغي الاعتراف ده؟",askH:"الميعاد هيرجع فاضي تاني لحد تاني.",
+  ar:{h:"إلغاء اعتراف",sub:"أبونا فيلوباتير فؤاد",askT:"تحب تلغي الاعتراف ده؟",askH:"الميعاد هيرجع فاضي تاني لحد تاني.",
       dayL:"اليوم",timeL:"الساعة",refL:"الرقم المرجعي",yes:"أيوه، الغيه",no:"سيبه",
       doneT:"تم إلغاء الاعتراف",doneH:"الميعاد رجع فاضي تاني.",
       badT:"اللينك ده مش صحيح",badH:"افتح اللينك اللي في رسالة الواتساب، أو احجز تاني.",
