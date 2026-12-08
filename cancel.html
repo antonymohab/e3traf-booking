@@ -93,7 +93,16 @@
 </div>
 
 <script>
-const TZ="Africa/Cairo", CONTACT="01281480010";
+const TZ="Africa/Cairo";
+/* same priest list as the booking page and the dashboard; the link carries ?p=<id> */
+const PRIESTS=[
+  {id:"maksimos", name:{en:"Fr. Maximous Adel", ar:"أبونا مكسيموس عادل"}, phone:"01281480010"},
+  {id:"youssef", name:{en:"Fr. Youssef Hanna", ar:"أبونا يوسف حنا"}, phone:"01000000000"}
+];
+const qsp=new URLSearchParams(location.search);
+const PRIEST=PRIESTS.filter(function(x){ return x.id===(qsp.get("p")||PRIESTS[0].id); })[0] || PRIESTS[0];
+const CONTACT=PRIEST.phone;
+function publicUrl(){ return PRIEST.id===PRIESTS[0].id ? SITE : SITE+"index.html?p="+PRIEST.id; }
 const SITE="https://antonymohab.github.io/e3traf-booking/";
 const qs=new URLSearchParams(location.search);
 let lang=qs.get("lang")||localStorage.getItem("e3traf_lang")||"en";
@@ -104,7 +113,7 @@ const T={
       dayL:"Day",timeL:"Time",refL:"Reference",yes:"Yes, cancel it",no:"Keep it",
       doneT:"Your confession is cancelled",doneH:"The time is free again for someone else.",
       badT:"This link is not valid",badH:"Open the link from your WhatsApp message, or book again.",
-      back:"Back to the booking page",tell:"Tell Abouna on WhatsApp",foot:"Contact 01281480010",lang:"العربية",
+      back:"Back to the booking page",tell:"Tell Abouna on WhatsApp",foot:function(ph){return "Contact "+ph;},lang:"العربية",
       demoNote:"Demo only: bookings are not stored on a server yet, so this page cannot free the time on Abouna's dashboard by itself. Tap WhatsApp so he knows.",
       demoNote2:"Demo only: nothing was removed from Abouna's dashboard. The WhatsApp message is how he finds out until bookings are stored on a server.",
       waMsg:function(when,ref){return "Hello Abouna, I want to cancel my confession on "+when+" (reference "+ref+"). Thank you.";}},
@@ -112,7 +121,7 @@ const T={
       dayL:"اليوم",timeL:"الساعة",refL:"الرقم المرجعي",yes:"أيوه، الغيه",no:"سيبه",
       doneT:"تم إلغاء الاعتراف",doneH:"الميعاد رجع فاضي تاني.",
       badT:"اللينك ده مش صحيح",badH:"افتح اللينك اللي في رسالة الواتساب، أو احجز تاني.",
-      back:"رجوع لصفحة الحجز",tell:"قول لأبونا على واتساب",foot:"للتواصل 01281480010",lang:"English",
+      back:"رجوع لصفحة الحجز",tell:"قول لأبونا على واتساب",foot:function(ph){return "للتواصل "+ph;},lang:"English",
       demoNote:"تجريبي: الحجوزات لسه مش متسجلة على سيرفر، فالصفحة دي لوحدها مش هتقدر تفضي الميعاد في لوحة أبونا. اضغط واتساب عشان يعرف.",
       demoNote2:"تجريبي: مفيش حاجة اتشالت من لوحة أبونا. رسالة الواتساب هي اللي هتعرفه لحد ما الحجوزات تتسجل على سيرفر.",
       waMsg:function(when,ref){return "أهلاً أبونا، عايز ألغي اعترافي يوم "+when+" (الرقم المرجعي "+ref+"). شكراً.";}}
@@ -145,12 +154,12 @@ function paint(){
   document.documentElement.lang=lang;
   document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set("t-h",t.h); set("t-sub",t.sub); set("t-askT",t.askT); set("t-askH",t.askH);
+  set("t-h",t.h); set("t-sub",PRIEST.name[lang]); set("t-askT",t.askT); set("t-askH",t.askH);
   set("t-dayL",t.dayL); set("t-timeL",t.timeL); set("t-refL",t.refL);
   set("t-dayL2",t.dayL); set("t-timeL2",t.timeL); set("t-refL2",t.refL);
   set("t-doneT",t.doneT); set("t-doneH",t.doneH); set("t-badT",t.badT); set("t-badH",t.badH);
   set("t-demoNote",t.demoNote); set("t-demoNote2",t.demoNote2);
-  set("t-foot",t.foot);
+  set("t-foot",t.foot(CONTACT));
   document.getElementById("yes").textContent=t.yes;
   document.getElementById("no").textContent=t.no;
   document.getElementById("backBtn").textContent=t.back;
@@ -164,9 +173,9 @@ function paint(){
   const wa=document.getElementById("waBtn");
   wa.textContent=t.tell;
   wa.href="https://wa.me/"+waNum(CONTACT)+"?text="+encodeURIComponent(t.waMsg(whenText(),REF.toUpperCase()));
-  document.getElementById("no").href=SITE;
-  document.getElementById("backBtn").href=SITE;
-  document.getElementById("badBtn").href=SITE;
+  document.getElementById("no").href=publicUrl();
+  document.getElementById("backBtn").href=publicUrl();
+  document.getElementById("badBtn").href=publicUrl();
   document.getElementById("ask").hidden = !ok || cancelled();
   document.getElementById("done").hidden = !ok || !cancelled();
   document.getElementById("bad").hidden = ok;
