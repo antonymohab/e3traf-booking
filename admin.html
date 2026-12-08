@@ -39,6 +39,10 @@
   .btn.wide{display:block;width:100%}
   .btn.ghost{background:#fff;color:var(--accent);border:1px solid var(--line)}
   .btn.small{padding:9px 13px;font-size:13px}
+  .btn.oauth{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;background:#fff;color:var(--ink);border:1px solid var(--line);margin-top:8px;font-size:14.5px}
+  .btn.oauth svg{width:18px;height:18px;flex:0 0 auto}
+  .or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;font-weight:700;margin:16px 0 2px}
+  .or:before,.or:after{content:"";height:1px;background:var(--line);flex:1 1 auto}
   .tabs{display:flex;gap:8px;margin:0 0 16px;background:#efe8dc;border-radius:12px;padding:5px}
   .bnav{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;gap:2px;background:#fff;border-top:1px solid #ece5d9;padding:12px 8px calc(10px + 10px + env(safe-area-inset-bottom,0px))}
   .bnav::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(10px + env(safe-area-inset-bottom,0px));background:var(--accent);pointer-events:none}
@@ -299,10 +303,13 @@
     <span class="badge" id="t-demo">DEMO DATA</span>
     <h2 id="t-loginT">Sign in</h2>
     <p class="hint" id="t-loginH">Placeholder login, demo only. Email abouna@example.com and password e3traf2026 open the dashboard. The real account replaces this in the next step.</p>
-    <div class="field"><label id="t-email">Email</label><input id="email" type="email" value="abouna@example.com"></div>
+    <button class="btn oauth" id="gSignIn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.2c1.9-1.7 3-4.3 3-7.3z"/><path fill="#34A853" d="M12 22c2.7 0 4.9-.9 6.6-2.4l-3.2-2.5c-.9.6-2 .9-3.4.9-2.6 0-4.8-1.7-5.6-4.1H3.1v2.6A10 10 0 0 0 12 22z"/><path fill="#FBBC05" d="M6.4 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.3-2.6z"/><path fill="#EA4335" d="M12 5.9c1.5 0 2.8.5 3.8 1.5l2.8-2.8A10 10 0 0 0 3.1 7.5l3.3 2.6C7.2 7.6 9.4 5.9 12 5.9z"/></svg><span id="t-gSign">Continue with Google</span></button>
+    <div class="or" id="t-or">or</div>
+    <div class="field"><label id="t-email">Email or mobile number</label><input id="email" type="text" inputmode="email" autocomplete="username" value="abouna@example.com" placeholder="abouna@example.com or 01281480010"><p class="note" id="idHint" hidden></p></div>
     <div class="field"><label id="t-pass">Password</label><input id="pass" type="password" value="e3traf2026"></div>
-    <button class="btn wide" id="signIn" type="button">Sign in</button>
-    <p class="note" id="loginErr" hidden style="color:#b3261e">Wrong email or password.</p>
+    <button class="btn wide" id="signIn" type="button"><span id="t-signIn">Sign in</span></button>
+    <p class="note" id="loginErr" hidden style="color:#b3261e">Enter an email or a mobile number, and a password.</p>
+    <p class="note" id="t-loginDemo"></p>
   </div>
 
   <div id="app" hidden>
@@ -635,20 +642,39 @@
 </script>
 <script>
 const T = {
-  en:{h:"Abouna dashboard",s:"Fr. Maximous Adel",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",signout:"Sign out",email:"Email",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People who have confessed before and are overdue. Tap a name to open the card.",neverT:"Never came for confession",neverH:"No confession on record yet, so they are not counted as late.",lateNone:"No one is late right now.",neverCame:"Has not come for confession yet",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",phTitle:"Your photo",phSave:"Save photo",phCancel:"Cancel",phSaved:"Photo saved",phErr:"This photo could not be read. Try another one.",phBig:"The photo is too big to store. Try a smaller one.",phView:"Open the photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",gcalSignIn:"Connect Google Calendar",gcalOut:"Disconnect",gcalIn:function(e){return "Connected: "+e;},gcalDemo:"Showing stand-in events. Connect to read your real calendar.",gcalLoading:"Reading your calendar...",gcalErr:"Could not read your calendar. Try again.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",dash:"Dashboard",site:"Website",bkLink:"Booking link",copied:"Link copied",logout:"Logout",myBookings:"My bookings",bkTitle:"My bookings",bkHint:"Every day you opened, and who booked with you.",bkNone:"No bookings yet.",bkPast:"Past days",prevDay:"Previous day",nextDay:"Next day",backToday:"Today",dayEmpty:"No confessions on this day.",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Fr. Maximous Adel, 30 minutes: "+u;},mvEditAria:function(n){return "Change the time for "+n;},mvTitle:"Move this confession",mvWho:function(n,w){return n+" \u00b7 now "+w;},mvTimes:"Free times",mvCur:"current",mvNone:"No free times that day.",mvHint:"The old time goes back to being free as soon as you confirm.",mvConfirmNo:"Confirm the move",mvConfirm:function(n,f,t){return "Move "+n+" from "+f+" to "+t;},mvNo:"Cancel",mvToast:"Booking moved",mvDoneT:"Moved",mvDoneText:function(n,f,t){return n+" moved from "+f+" to "+t+". Name and number are unchanged.";},mvWa:"Tell them on WhatsApp",mvClose:"Done",msg:function(n,when,cal,cancel,contact){return "Hello "+n+", your confession is booked for "+when+" with Fr. Maximous Adel.\n\nAdd it to your calendar: "+cal+"\nTo cancel: "+cancel+"\nContact: "+contact;}},
-  ar:{h:"لوحة أبونا",s:"أبونا مكسيموس عادل",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",signout:"خروج",email:"الإيميل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+num(n)},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترفوا قبل كده واعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",neverT:"لسه مجاش يعترف",neverH:"مفيش اعتراف متسجل ليه لسه، فمش محسوب في المتأخرين.",lateNone:"مفيش حد متأخر دلوقتي.",neverCame:"لسه مجاش يعترف خالص",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",phTitle:"صورتك",phSave:"احفظ الصورة",phCancel:"إلغاء",phSaved:"الصورة اتحفظت",phErr:"الصورة دي مش بتتقرا. جرب صورة تانية.",phBig:"الصورة كبيرة على الحفظ. جرب صورة أصغر.",phView:"افتح الصورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",gcalSignIn:"اربط تقويم جوجل",gcalOut:"افصل",gcalIn:function(e){return "متوصل: "+e;},gcalDemo:"الأحداث دي تجريبية. اتوصل عشان تشوف تقويمك الحقيقي.",gcalLoading:"بيقرا تقويمك...",gcalErr:"مش قادر يقرا تقويمك. جرب تاني.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"شارك",bookedToday:"محجوز النهارده",dash:"لوحة التحكم",site:"الموقع",bkLink:"لينك الحجز",copied:"تم نسخ اللينك",logout:"خروج",myBookings:"حجوزاتي",bkTitle:"حجوزاتي",bkHint:"كل يوم فتحته، ومين حجز معاك.",bkNone:"مفيش حجوزات لسه.",bkPast:"أيام فاتت",prevDay:"اليوم اللي فات",nextDay:"اليوم اللي جاي",backToday:"النهارده",dayEmpty:"مفيش اعترافات في اليوم ده.",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا مكسيموس عادل، ٣٠ دقيقة: "+u;},mvEditAria:function(n){return "غيّر ميعاد "+n;},mvTitle:"انقل الميعاد",mvWho:function(n,w){return n+" · دلوقتي "+w;},mvTimes:"المواعيد الفاضية",mvCur:"الحالي",mvNone:"مفيش مواعيد فاضية في اليوم ده.",mvHint:"الميعاد القديم هيفضل فاضي أول ما تأكد.",mvConfirmNo:"أكّد النقل",mvConfirm:function(n,f,t){return "انقل "+n+" من "+f+" لـ "+t;},mvNo:"إلغاء",mvToast:"الميعاد اتغيّر",mvDoneT:"اتنقل",mvDoneText:function(n,f,t){return n+" اتنقل من "+f+" لـ "+t+"، والاسم والرقم زي ما هما.";},mvWa:"بلّغه على واتساب",mvClose:"تمام",msg:function(n,when,cal,cancel,contact){return "أهلاً "+n+"، تم حجز اعترافك "+when+" مع أبونا مكسيموس عادل.\n\nضيفه للتقويم: "+cal+"\nللإلغاء: "+cancel+"\nللتواصل: "+contact;}}
+  en:{h:"Abouna dashboard",s:"Fr. Maximous Adel",loginT:"Sign in",loginH:"Placeholder login, demo only. Email abouna@example.com, password e3traf2026. The real account replaces this in the next step.",who:"Signed in as abouna@example.com (placeholder)",or:"or",gSign:"Continue with Google",loginDemo:function(name){return "Demo only: accounts are not connected yet. Nothing you type is stored or sent anywhere, and no password is saved. Google, an email or a mobile number all open the demo dashboard of "+name+".";},oauthDemo:function(p){return "Demo only: "+p+" sign-in is not connected yet.";},loginNeed:"Enter an email or a mobile number, and a password.",signin:"Sign in",idPhone:function(p){return "Reads as mobile "+p+" (01 and +20 are the same number).";},signout:"Sign out",email:"Email or mobile number",pass:"Password",today:"Today",slots:"My slots",todayT:"Today",cnt:"confessions",range:"booked range",slotsT:"Open the slots",slotsH:"Pick a day, then the hours you are free. The site splits them into 30-minute slots.",day:"Day",busyH:"Busy on your Google Calendar that day:",from:"From",to:"To",create:"Create slots",demo:"DEMO DATA",status:"Student or working",org:"School, university or workplace",major:"Major or job",hobbies:"Hobbies",student:"Student",working:"Working",call:"Call",wa:"WhatsApp",addDetails:"Add details",editDetails:"Edit details",save:"Save",close:"Close",noDetails:"No details yet. Add them after the first visit, so the next one starts with context.",photoLater:"A photo is optional and can be added later.",firstVisit:"First visit today",lastSeen:function(d,r,n){return "Last confession "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return ord(n)+" visit"},demoNote:"Demo only: nothing here is saved yet. Photos and new services stay in this browser only.",late:"Late",lateT:"Late confessions",lateH:"People who have confessed before and are overdue. Tap a name to open the card.",neverT:"Never came for confession",neverH:"No confession on record yet, so they are not counted as late.",lateNone:"No one is late right now.",neverCame:"Has not come for confession yet",lgY:"More than 2 months",lgO:"3 to 4 months",lgR:"More than 4 months",spirit:"Spiritual life",communion:"Communion",bible:"Bible reading",books:"Spiritual books",services:"Services in church",lastConf:"Last confession",never:"No record yet",daysLate:function(n){return n+" days"},testament:"Testament",ot:"Old Testament",nt:"New Testament",book:"Book",chapter:"Chapter",other:"Other",biblePick:"Pick a testament, then the book.",note:"Note",notePh:"Optional note",otherName:"Service name",addService:"Add another service",remove:"Remove",photo:"Add photo",phTitle:"Your photo",phSave:"Save photo",phCancel:"Cancel",phSaved:"Photo saved",phErr:"This photo could not be read. Try another one.",phBig:"The photo is too big to store. Try a smaller one.",phView:"Open the photo",changePhoto:"Change",remove:"Remove",newService:"Add a new service",newServiceName:"New service name",filtered:"Filtered",clearFilter:"Clear filter",noMatch:"No one matches this filter.",filterHint:"Tap a colour to filter everyone by it. Tap again to clear it.",personal:"Personal information",cancel:"Cancel",editPersonal:"Edit personal information",editSpirit:"Edit spiritual life",editPhone:"Edit phone number",phoneL:"Phone number",phoneBad:"Enter an 11-digit mobile number, for example 01012345678.",phoneTaken:"This number is already on another person's card.",kids:"Welady/Banaty",kidsT:"Welady/Banaty",kidsH:"Everyone who comes to you for confession. Search by name or phone, tap a person to open the card.",searchL:"Search",searchPh:"Name or phone",kidsNone:"No one matches.",attCame:"Came",attNo:"Did not come",attNone:"Not marked yet",pickDayHint:"Pick a day from the calendar.",calLab:"His calendar that day",openLab:"Open confession slots",bookedLab:"Booked",calDemoNote:"Demo events stand in for his Google Calendar until the live calendar read is connected.",gcalSignIn:"Connect Google Calendar",gcalOut:"Disconnect",gcalIn:function(e){return "Connected: "+e;},gcalDemo:"Showing stand-in events. Connect to read your real calendar.",gcalLoading:"Reading your calendar...",gcalErr:"Could not read your calendar. Try again.",noCal:"Nothing on his calendar that day.",noOpen:"No open slots yet. Set a range below and create them.",noBooked:"No bookings that day.",share:"Share",bookedToday:"Booked today",dash:"Dashboard",site:"Website",bkLink:"Booking link",copied:"Link copied",logout:"Logout",myBookings:"My bookings",bkTitle:"My bookings",bkHint:"Every day you opened, and who booked with you.",bkNone:"No bookings yet.",bkPast:"Past days",prevDay:"Previous day",nextDay:"Next day",backToday:"Today",dayEmpty:"No confessions on this day.",delTitle:"Delete this appointment?",delText:function(n,tm){return "Delete the appointment for "+n+" at "+tm+"? This cannot be undone, and the slot goes back to being free.";},delYes:"Delete",delNo:"Keep it",delAria:function(n){return "Delete the appointment for "+n;},shareMsg:function(u){return "Book a confession with Fr. Maximous Adel, 30 minutes: "+u;},mvEditAria:function(n){return "Change the time for "+n;},mvTitle:"Move this confession",mvWho:function(n,w){return n+" \u00b7 now "+w;},mvTimes:"Free times",mvCur:"current",mvNone:"No free times that day.",mvHint:"The old time goes back to being free as soon as you confirm.",mvConfirmNo:"Confirm the move",mvConfirm:function(n,f,t){return "Move "+n+" from "+f+" to "+t;},mvNo:"Cancel",mvToast:"Booking moved",mvDoneT:"Moved",mvDoneText:function(n,f,t){return n+" moved from "+f+" to "+t+". Name and number are unchanged.";},mvWa:"Tell them on WhatsApp",mvClose:"Done",msg:function(n,when,cal,cancel,contact,who){return "Hello "+n+", your confession is booked for "+when+" with "+who+".\n\nAdd it to your calendar: "+cal+"\nTo cancel: "+cancel+"\nContact: "+contact;}},
+  ar:{h:"لوحة أبونا",s:"أبونا مكسيموس عادل",loginT:"تسجيل الدخول",loginH:"دخول تجريبي: الإيميل abouna@example.com والباسورد e3traf2026. الحساب الحقيقي هيحل محله في الخطوة الجاية.",who:"داخل بحساب abouna@example.com (تجريبي)",or:"أو",gSign:"الدخول بجوجل",loginDemo:function(name){return "تجريبي: الحسابات لسه مش متوصلة. أي حاجة تكتبها مش بتتحفظ ومش بتتبعت لحتة، ومفيش باسورد بيتسجل. جوجل أو الإيميل أو رقم الموبايل، كلهم بيفتحوا لوحة "+name+" التجريبية.";},oauthDemo:function(p){return "تجريبي: الدخول بـ"+p+" لسه مش متوصل.";},loginNeed:"اكتب الإيميل أو رقم الموبايل والباسورد.",signin:"دخول",idPhone:function(p){return "هيتقرأ كموبايل "+p+" (01 و +20 نفس الرقم).";},signout:"خروج",email:"الإيميل أو رقم الموبايل",pass:"الباسورد",today:"النهارده",slots:"مواعيدي",todayT:"النهارده",cnt:"اعتراف",range:"الميعاد من و لـ",slotsT:"افتح المواعيد",slotsH:"اختار اليوم، وبعدين الساعات اللي انت فاضي فيها. الموقع هيقسمها مواعيد ٣٠ دقيقة.",day:"اليوم",busyH:"مشغول في تقويم جوجل اليوم ده:",from:"من",to:"إلى",create:"اعمل المواعيد",demo:"بيانات تجريبية",status:"طالب ولا موظف",org:"مدرسة، جامعة أو شغل",major:"التخصص أو الوظيفة",hobbies:"الهوايات",student:"طالب",working:"موظف",call:"اتصال",wa:"واتساب",addDetails:"أضف التفاصيل",editDetails:"عدّل التفاصيل",save:"حفظ",close:"إغلاق",noDetails:"مفيش تفاصيل لسه. ضيفها بعد أول زيارة، عشان الزيارة الجاية تبدأ وانت فاكر.",photoLater:"الصورة اختيارية وتقدر تضيفها بعدين.",firstVisit:"أول زيارة النهارده",lastSeen:function(d,r,n){return "آخر اعتراف "+d+" \u00b7 "+r+" \u00b7 "+n},visitN:function(n){return "الزيارة "+num(n)},demoNote:"تجريبي: مفيش حاجة بتتحفظ لسه. الصور والخدمات الجديدة بتتحفظ في المتصفح ده بس.",late:"متأخرين",lateT:"اعترافات متأخرة",lateH:"الناس اللي اعترفوا قبل كده واعترافهم اتأخر. اضغط على الاسم تفتح الكارت.",neverT:"لسه مجاش يعترف",neverH:"مفيش اعتراف متسجل ليه لسه، فمش محسوب في المتأخرين.",lateNone:"مفيش حد متأخر دلوقتي.",neverCame:"لسه مجاش يعترف خالص",lgY:"أكتر من شهرين",lgO:"من ٣ لـ ٤ شهور",lgR:"أكتر من ٤ شهور",spirit:"الحياة الروحية",communion:"التناول",bible:"قراءة الكتاب المقدس",books:"كتب روحية",services:"خدمة في الكنيسة",lastConf:"آخر اعتراف",never:"مفيش سجل لسه",daysLate:function(n){return n+" يوم"},testament:"العهد",ot:"العهد القديم",nt:"العهد الجديد",book:"السفر",chapter:"الإصحاح",other:"أخرى",biblePick:"اختار العهد، وبعدين السفر.",note:"ملاحظة",notePh:"ملاحظة اختيارية",otherName:"اسم الخدمة",addService:"أضف خدمة تانية",remove:"شيل",photo:"ضيف صورة",phTitle:"صورتك",phSave:"احفظ الصورة",phCancel:"إلغاء",phSaved:"الصورة اتحفظت",phErr:"الصورة دي مش بتتقرا. جرب صورة تانية.",phBig:"الصورة كبيرة على الحفظ. جرب صورة أصغر.",phView:"افتح الصورة",changePhoto:"غيّر",remove:"شيل",newService:"أضف خدمة جديدة",newServiceName:"اسم الخدمة الجديدة",filtered:"مفلتر",clearFilter:"شيل الفلتر",noMatch:"مفيش حد مطابق للفلتر.",filterHint:"اضغط على لون تفلتر بيه الكل. اضغط تاني تشيله.",personal:"البيانات الشخصية",cancel:"إلغاء",editPersonal:"عدّل البيانات الشخصية",editSpirit:"عدّل الحياة الروحية",editPhone:"عدّل رقم التليفون",phoneL:"رقم التليفون",phoneBad:"اكتب رقم موبايل ١١ رقم، زي 01012345678.",phoneTaken:"الرقم ده متسجل على كارت حد تاني.",kids:"ولادي/بناتي",kidsT:"ولادي/بناتي",kidsH:"كل اللي بييجوا يعترفوا عندك. دوّر بالاسم أو التليفون، واضغط على أي حد تفتح الكارت.",searchL:"تدوير",searchPh:"الاسم أو التليفون",kidsNone:"مفيش حد مطابق.",attCame:"حضر",attNo:"مجاش",attNone:"لسه متسجلش",pickDayHint:"اختار يوم من التقويم.",calLab:"تقويمه اليوم ده",openLab:"مواعيد الاعتراف المتاحة",bookedLab:"محجوز",calDemoNote:"الأحداث دي تجريبية بدل تقويم جوجل لحد ما نوصّل القراءة الحقيقية.",gcalSignIn:"اربط تقويم جوجل",gcalOut:"افصل",gcalIn:function(e){return "متوصل: "+e;},gcalDemo:"الأحداث دي تجريبية. اتوصل عشان تشوف تقويمك الحقيقي.",gcalLoading:"بيقرا تقويمك...",gcalErr:"مش قادر يقرا تقويمك. جرب تاني.",noCal:"مفيش حاجة في تقويمه اليوم ده.",noOpen:"مفيش مواعيد متاحة لسه. حدد المدى تحت واعملها.",noBooked:"مفيش حجوزات اليوم ده.",share:"شارك",bookedToday:"محجوز النهارده",dash:"لوحة التحكم",site:"الموقع",bkLink:"لينك الحجز",copied:"تم نسخ اللينك",logout:"خروج",myBookings:"حجوزاتي",bkTitle:"حجوزاتي",bkHint:"كل يوم فتحته، ومين حجز معاك.",bkNone:"مفيش حجوزات لسه.",bkPast:"أيام فاتت",prevDay:"اليوم اللي فات",nextDay:"اليوم اللي جاي",backToday:"النهارده",dayEmpty:"مفيش اعترافات في اليوم ده.",delTitle:"تحذف الميعاد ده؟",delText:function(n,tm){return "تحذف ميعاد "+n+" الساعة "+tm+"؟ مش هينفع ترجع فيه، والميعاد هيفضل فاضي تاني.";},delYes:"احذف",delNo:"سيبه",delAria:function(n){return "احذف ميعاد "+n;},shareMsg:function(u){return "احجز اعترافك مع أبونا مكسيموس عادل، ٣٠ دقيقة: "+u;},mvEditAria:function(n){return "غيّر ميعاد "+n;},mvTitle:"انقل الميعاد",mvWho:function(n,w){return n+" · دلوقتي "+w;},mvTimes:"المواعيد الفاضية",mvCur:"الحالي",mvNone:"مفيش مواعيد فاضية في اليوم ده.",mvHint:"الميعاد القديم هيفضل فاضي أول ما تأكد.",mvConfirmNo:"أكّد النقل",mvConfirm:function(n,f,t){return "انقل "+n+" من "+f+" لـ "+t;},mvNo:"إلغاء",mvToast:"الميعاد اتغيّر",mvDoneT:"اتنقل",mvDoneText:function(n,f,t){return n+" اتنقل من "+f+" لـ "+t+"، والاسم والرقم زي ما هما.";},mvWa:"بلّغه على واتساب",mvClose:"تمام",msg:function(n,when,cal,cancel,contact,who){return "أهلاً "+n+"، تم حجز اعترافك "+when+" مع "+who+".\n\nضيفه للتقويم: "+cal+"\nللإلغاء: "+cancel+"\nللتواصل: "+contact;}}
 };
+/* One entry per priest. Demo shape: the dashboard reads the priest from the link (?p=),
+   and every record below carries that id, so nothing is shared between priests.
+   Real accounts replace this later. */
+const PRIESTS=[
+  {id:"maksimos", name:{en:"Fr. Maximous Adel", ar:"أبونا مكسيموس عادل"}, phone:"01281480010",
+   rules:[{d:0,from:[17,0],to:[20,0]},{d:2,from:[17,0],to:[20,0]},{d:5,from:[17,0],to:[20,0]}]},
+  {id:"youssef", name:{en:"Fr. Youssef Hanna", ar:"أبونا يوسف حنا"}, phone:"01000000000",
+   rules:[{d:1,from:[17,0],to:[19,0]},{d:3,from:[18,0],to:[20,0]},{d:6,from:[16,0],to:[18,0]}]}
+];
+const PRIEST_ID=(function(){
+  const id=new URLSearchParams(location.search).get("p") || PRIESTS[0].id;
+  return PRIESTS.filter(function(x){ return x.id===id; }).length ? id : PRIESTS[0].id;
+})();
+const PRIEST=PRIESTS.filter(function(x){ return x.id===PRIEST_ID; })[0];
+const NS=PRIEST_ID===PRIESTS[0].id ? "" : ":"+PRIEST_ID;
 let lang = localStorage.getItem("e3traf_lang") || "en";
 const bookings = [
-  {name:"Mina Adel", phone:"01012345678", at:"17:00", end:"17:30"},
-  {name:"Mariam Samir", phone:"01198765432", at:"17:30", end:"18:00"},
-  {name:"Bishoy Nabil", phone:"01234567890", at:"18:30", end:"19:00"},
-  {name:"Verena Hany", phone:"01098761234", at:"19:00", end:"19:30"},
-  {name:"Fady Samir", phone:"01001112233", at:"19:30", end:"20:00"},
-  {name:"Kerolos Ayman", phone:"01098765001", at:"18:00", end:"18:30", date:"__TOMORROW__"},
-  {name:"Marian Wagih", phone:"01122334455", at:"19:00", end:"19:30", date:"__TOMORROW__"}
+  {name:"Mina Adel", phone:"01012345678", at:"17:00", end:"17:30", priest:"maksimos"},
+  {name:"Mariam Samir", phone:"01198765432", at:"17:30", end:"18:00", priest:"maksimos"},
+  {name:"Bishoy Nabil", phone:"01234567890", at:"18:30", end:"19:00", priest:"maksimos"},
+  {name:"Verena Hany", phone:"01098761234", at:"19:00", end:"19:30", priest:"maksimos"},
+  {name:"Fady Samir", phone:"01001112233", at:"19:30", end:"20:00", priest:"maksimos"},
+  {name:"Kerolos Ayman", phone:"01098765001", at:"18:00", end:"18:30", date:"__TOMORROW__", priest:"maksimos"},
+  {name:"Marian Wagih", phone:"01122334455", at:"19:00", end:"19:30", date:"__TOMORROW__", priest:"maksimos"},
+  {name:"Youhanna Sameh", phone:"01011112222", at:"17:30", end:"18:00", priest:"youssef"},
+  {name:"Maged Fouad", phone:"01022223333", at:"18:00", end:"18:30", priest:"youssef"}
 ];
 bookings.forEach(function(b){ if(b.date==="__TOMORROW__") b.date=addDays(cairoISO(),1); });
+/* every read below only ever sees the priest whose link opened this dashboard */
+bookings.splice(0, bookings.length, ...bookings.filter(function(b){ return b.priest===PRIEST_ID; }));
 const fmt=(t)=>{const h=+t.slice(0,2), m=+t.slice(3,5); const d=new Date(2000,0,1,h,m);
   return new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true}).format(d);};
 /* "5:00 pm – 5:30 pm" -> "5:00 – 5:30 pm" so a row stays on one quiet line */
@@ -743,8 +769,10 @@ function paint(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.title=t.h;
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set("t-h",t.h); set("t-s",t.s); set("t-loginT",t.loginT); set("t-loginH",t.loginH);
+  set("t-h",t.h); set("t-s",PRIEST.name[lang]); set("t-loginT",t.loginT); set("t-loginH",t.loginH); set("t-signIn",t.signin);
   set("t-email",t.email); set("t-pass",t.pass); set("t-demo",t.demo);
+  set("t-or",t.or); set("t-gSign",t.gSign); set("t-loginDemo",t.loginDemo(PRIEST.name[lang]));
+  paintIdHint();
   set("tabTodayL",t.dash); set("tabBookingsL",t.myBookings); set("tabSlotsL",t.slots); set("t-todayT",t.todayT);
   set("t-bkTitle",t.bkTitle); set("t-bkHint",t.bkHint);
   set("t-cnt",t.cnt); set("t-range",t.range); set("t-slotsT",t.slotsT);
@@ -775,7 +803,7 @@ function paint(){
   set("miLinkL",t.bkLink); set("miSiteL",t.site); set("miOutL",t.logout);
   set("miLangL", lang==="en"?"العربية":"English");
   const mb=document.getElementById("menuBtn"); mb.setAttribute("aria-label", lang==="ar"?"القائمة":"Menu");
-  document.getElementById("miSite").href=SITE_URL;
+  document.getElementById("miSite").href=publicUrl();
   const list=document.getElementById("list"); list.innerHTML="";
   shown.forEach(b=>{ list.appendChild(appointmentRow(b,true)); });
   renderBookings();
@@ -854,9 +882,10 @@ function calEventsFor(k){
 }
 function openSlotsFor(k){
   const wd=wdOfKey(k);
-  if([0,2,5].indexOf(wd)<0) return [];
+  const rule=(PRIEST.rules||[]).filter(function(x){ return x.d===wd; })[0];
+  if(!rule) return [];
   const out=[];
-  for(let m=17*60; m+30<=20*60; m+=30){
+  for(let m=rule.from[0]*60+rule.from[1]; m+30<=rule.to[0]*60+rule.to[1]; m+=30){
     const hh=String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
     out.push(hh+":"+mm);
   }
@@ -1001,23 +1030,31 @@ function renderMade(){
 }
 
 const people = {
-  "01012345678": {status:"student", org:"Ain Shams University, Faculty of Engineering", major:"Mechatronics engineering", hobbies:"Football, reading", photo:null, visits:["2026-11-14","2026-10-03"],
+  "01012345678": {priest:"maksimos", status:"student", org:"Ain Shams University, Faculty of Engineering", major:"Mechatronics engineering", hobbies:"Football, reading", photo:null, visits:["2026-11-14","2026-10-03"],
     communion:"Every Saturday", bible:{t:"new",book:"jhn",ch:"3"}, books:"Yes, biographies of the saints", services:[{key:"sunday_school",note:"خادم على رابعة ابتدائي"},{key:"scouts",note:"مرحلة أشبال"}]},
-  "01198765432": {status:"working", org:"Banque Misr, Nasr City branch", major:"Customer service", hobbies:"Cooking, long walks", photo:null, visits:["2026-11-21"],
+  "01198765432": {priest:"maksimos", status:"working", org:"Banque Misr, Nasr City branch", major:"Customer service", hobbies:"Cooking, long walks", photo:null, visits:["2026-11-21"],
     communion:"Every other Saturday", bible:{t:"new",book:"mat",ch:""}, books:"Sometimes", services:null},
-  "01234567890": {status:"student", org:"Faculty of Pharmacy, Cairo University", major:"Pharmacy", hobbies:"", photo:null, visits:[],
+  "01234567890": {priest:"maksimos", status:"student", org:"Faculty of Pharmacy, Cairo University", major:"Pharmacy", hobbies:"", photo:null, visits:[],
     communion:"", bible:null, books:"", services:null},
-  "01098761234": {status:null, org:null, major:null, hobbies:null, photo:null, visits:[],
+  "01098761234": {priest:"maksimos", status:null, org:null, major:null, hobbies:null, photo:null, visits:[],
     communion:"", bible:null, books:"", services:null},
-  "01001112233": {displayName:"Fady Samir", status:"working", org:"Elsewedy Electric", major:"Accountant", hobbies:"Chess", photo:null, visits:["2026-09-20"],
+  "01001112233": {priest:"maksimos", displayName:"Fady Samir", status:"working", org:"Elsewedy Electric", major:"Accountant", hobbies:"Chess", photo:null, visits:["2026-09-20"],
     communion:"Every Saturday", bible:{t:"old",book:"psa",ch:"23"}, books:"Yes", services:[{key:"hymns",note:""}]},
-  "01002223344": {displayName:"Peter Magdy", status:"student", org:"Faculty of Engineering, Cairo University", major:"Civil engineering", hobbies:"Running", photo:null, visits:["2026-09-07"],
+  "01002223344": {priest:"maksimos", displayName:"Peter Magdy", status:"student", org:"Faculty of Engineering, Cairo University", major:"Civil engineering", hobbies:"Running", photo:null, visits:["2026-09-07"],
     communion:"Once a month", bible:{t:"new",book:"rom",ch:"12"}, books:"No", services:null},
-  "01003334455": {displayName:"Kirollos Adel", status:"working", org:"Freelance designer", major:"Graphic design", hobbies:"Photography", photo:null, visits:["2026-07-15"],
+  "01003334455": {priest:"maksimos", displayName:"Kirollos Adel", status:"working", org:"Freelance designer", major:"Graphic design", hobbies:"Photography", photo:null, visits:["2026-07-15"],
     communion:"Rarely", bible:null, books:"No", services:[{key:"other",name:"خدمة الإنترنت",note:"إدارة صفحة الكنيسة"}]},
-  "01004445566": {displayName:"Marina Wagih", status:"student", org:"Faculty of Arts, Ain Shams University", major:"History", hobbies:"Reading novels", photo:null, visits:["2026-06-01"],
-    communion:"", bible:{t:"new",book:"luk",ch:""}, books:"Sometimes", services:[{key:"bible_study",note:""}]}
+  "01004445566": {priest:"maksimos", displayName:"Marina Wagih", status:"student", org:"Faculty of Arts, Ain Shams University", major:"History", hobbies:"Reading novels", photo:null, visits:["2026-06-01"],
+    communion:"", bible:{t:"new",book:"luk",ch:""}, books:"Sometimes", services:[{key:"bible_study",note:""}]},
+  "01011112222": {priest:"youssef", displayName:"Youhanna Sameh", status:"student", org:"Faculty of Law, Ain Shams University", major:"Law", hobbies:"Chess", photo:null, visits:["2026-11-25"],
+    communion:"Every Sunday", bible:{t:"new",book:"mrk",ch:"2"}, books:"No", services:null},
+  "01022223333": {priest:"youssef", displayName:"Maged Fouad", status:"working", org:"Cairo Electricity", major:"Technician", hobbies:"", photo:null, visits:["2026-08-10"],
+    communion:"Once a month", bible:null, books:"Sometimes", services:null},
+  "01033334444": {priest:"youssef", displayName:"Nader Wagih", status:null, org:null, major:null, hobbies:null, photo:null, visits:[],
+    communion:"", bible:null, books:"", services:null}
 };
+/* same rule for people: drop everyone who belongs to another priest */
+Object.keys(people).forEach(function(ph){ if(people[ph].priest!==PRIEST_ID) delete people[ph]; });
 const LATE = { yellow: 61, orange: 90, red: 121 }; // days since the last confession; a month counts as 30 days. yellow: >2 months (61-89), orange: 3 to 4 months (90-120), red: >4 months (121+)
 function daysSince(iso){ return Math.round((new Date(todayISO()) - new Date(iso+"T12:00:00"))/86400000); }
 function lastPast(p){ const past=(p.visits||[]).filter(d=>d<todayISO()).sort().reverse(); return past[0]||null; }
@@ -1132,8 +1169,8 @@ function renderLate(){
   document.getElementById("lateNote").textContent=t.demoNote;
 }
 const BIBLE = { old: [{k:"gen",ar:"التكوين",en:"Genesis"},{k:"exo",ar:"الخروج",en:"Exodus"},{k:"lev",ar:"اللاويين",en:"Leviticus"},{k:"num",ar:"العدد",en:"Numbers"},{k:"deu",ar:"التثنية",en:"Deuteronomy"},{k:"jos",ar:"يشوع",en:"Joshua"},{k:"jdg",ar:"القضاة",en:"Judges"},{k:"rut",ar:"راعوث",en:"Ruth"},{k:"1sa",ar:"صموئيل الأول",en:"1 Samuel"},{k:"2sa",ar:"صموئيل الثاني",en:"2 Samuel"},{k:"1ki",ar:"الملوك الأول",en:"1 Kings"},{k:"2ki",ar:"الملوك الثاني",en:"2 Kings"},{k:"1ch",ar:"أخبار الأيام الأول",en:"1 Chronicles"},{k:"2ch",ar:"أخبار الأيام الثاني",en:"2 Chronicles"},{k:"ezr",ar:"عزرا",en:"Ezra"},{k:"neh",ar:"نحميا",en:"Nehemiah"},{k:"tob",ar:"طوبيا",en:"Tobit"},{k:"jdt",ar:"يهوديت",en:"Judith"},{k:"est",ar:"أستير + التتمة",en:"Esther"},{k:"job",ar:"أيوب",en:"Job"},{k:"psa",ar:"المزامير + مز 151",en:"Psalms"},{k:"pro",ar:"الأمثال",en:"Proverbs"},{k:"ecc",ar:"الجامعة",en:"Ecclesiastes"},{k:"sng",ar:"نشيد الأناشيد",en:"Song of Songs"},{k:"wis",ar:"الحكمة",en:"Wisdom"},{k:"sir",ar:"يشوع بن سيراخ",en:"Sirach"},{k:"isa",ar:"إشعياء",en:"Isaiah"},{k:"jer",ar:"إرميا",en:"Jeremiah"},{k:"lam",ar:"مراثي إرميا",en:"Lamentations"},{k:"bar",ar:"باروخ",en:"Baruch"},{k:"ezk",ar:"حزقيال",en:"Ezekiel"},{k:"dan",ar:"دانيال + التتمة",en:"Daniel"},{k:"hos",ar:"هوشع",en:"Hosea"},{k:"jol",ar:"يوئيل",en:"Joel"},{k:"amo",ar:"عاموس",en:"Amos"},{k:"oba",ar:"عوبديا",en:"Obadiah"},{k:"jon",ar:"يونان",en:"Jonah"},{k:"mic",ar:"ميخا",en:"Micah"},{k:"nam",ar:"ناحوم",en:"Nahum"},{k:"hab",ar:"حبقوق",en:"Habakkuk"},{k:"zep",ar:"صفنيا",en:"Zephaniah"},{k:"hag",ar:"حجي",en:"Haggai"},{k:"zec",ar:"زكريا",en:"Zechariah"},{k:"mal",ar:"ملاخي",en:"Malachi"},{k:"1ma",ar:"المكابيين الأول",en:"1 Maccabees"},{k:"2ma",ar:"المكابيين الثاني",en:"2 Maccabees"}], new: [{k:"mat",ar:"متى",en:"Matthew"},{k:"mrk",ar:"مرقس",en:"Mark"},{k:"luk",ar:"لوقا",en:"Luke"},{k:"jhn",ar:"يوحنا",en:"John"},{k:"act",ar:"أعمال الرسل",en:"Acts"},{k:"rom",ar:"رومية",en:"Romans"},{k:"1co",ar:"كورنثوس الأولى",en:"1 Corinthians"},{k:"2co",ar:"كورنثوس الثانية",en:"2 Corinthians"},{k:"gal",ar:"غلاطية",en:"Galatians"},{k:"eph",ar:"أفسس",en:"Ephesians"},{k:"php",ar:"فيلبي",en:"Philippians"},{k:"col",ar:"كولوسي",en:"Colossians"},{k:"1th",ar:"تسالونيكي الأولى",en:"1 Thessalonians"},{k:"2th",ar:"تسالونيكي الثانية",en:"2 Thessalonians"},{k:"1ti",ar:"تيموثاوس الأولى",en:"1 Timothy"},{k:"2ti",ar:"تيموثاوس الثانية",en:"2 Timothy"},{k:"tit",ar:"تيطس",en:"Titus"},{k:"phm",ar:"فليمون",en:"Philemon"},{k:"heb",ar:"العبرانيين",en:"Hebrews"},{k:"jas",ar:"يعقوب",en:"James"},{k:"1pe",ar:"بطرس الأولى",en:"1 Peter"},{k:"2pe",ar:"بطرس الثانية",en:"2 Peter"},{k:"1jn",ar:"يوحنا الأولى",en:"1 John"},{k:"2jn",ar:"يوحنا الثانية",en:"2 John"},{k:"3jn",ar:"يوحنا الثالثة",en:"3 John"},{k:"jud",ar:"يهوذا",en:"Jude"},{k:"rev",ar:"الرؤيا",en:"Revelation"}] };
-let CUSTOM_SVC=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_svc")||"[]"); }catch(e){ return []; } })();
-function saveCustomSvc(){ try{ localStorage.setItem("e3traf_svc", JSON.stringify(CUSTOM_SVC)); }catch(e){} }
+let CUSTOM_SVC=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_svc"+NS)||"[]"); }catch(e){ return []; } })();
+function saveCustomSvc(){ try{ localStorage.setItem("e3traf_svc"+NS, JSON.stringify(CUSTOM_SVC)); }catch(e){} }
 function allServices(){ return SERVICES.concat(CUSTOM_SVC.map(function(x){ return {k:x.k, ar:x.name, en:x.name}; })); }
 function addCustomSvc(name){
   name=(name||"").trim(); if(!name) return "";
@@ -1144,13 +1181,13 @@ function addCustomSvc(name){
   return k;
 }
 const SERVICES = [{k:"sunday_school",ar:"خدمة مدارس الأحد",en:"Sunday school"},{k:"bible_study",ar:"درس كتاب",en:"Bible study"},{k:"hymns",ar:"درس ألحان",en:"Hymns class"},{k:"scouts",ar:"كشافة",en:"Scouts"},{k:"matthew25",ar:"خدمة متى 25",en:"Matthew 25 service"},{k:"youssef",ar:"خدمة يوسف النجار",en:"St Joseph service"},{k:"other",ar:"أخرى",en:"Other"}];
-const PHOTOS=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_photos")||"{}"); }catch(e){ return {}; } })();
-function savePhotos(){ try{ localStorage.setItem("e3traf_photos", JSON.stringify(PHOTOS)); return true; }catch(e){ return false; } }
+const PHOTOS=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_photos"+NS)||"{}"); }catch(e){ return {}; } })();
+function savePhotos(){ try{ localStorage.setItem("e3traf_photos"+NS, JSON.stringify(PHOTOS)); return true; }catch(e){ return false; } }
 function photoThumb(ph){ if(!ph) return ""; return (typeof ph==="string") ? ph : (ph.thumb||ph.full||""); }
 function photoFull(ph){ if(!ph) return ""; return (typeof ph==="string") ? ph : (ph.full||ph.thumb||""); }
 Object.keys(PHOTOS).forEach(function(ph){ if(people[ph]) people[ph].photo=PHOTOS[ph]; });
-const ATT=(function(){ try{ const v=JSON.parse(localStorage.getItem("e3traf_att")||"{}"); const td=new Date().toISOString().slice(0,10); return (v&&v.date===td)?(v.map||{}):{}; }catch(e){ return {}; } })();
-function saveAtt(){ try{ localStorage.setItem("e3traf_att", JSON.stringify({date:new Date().toISOString().slice(0,10), map:ATT})); }catch(e){} }
+const ATT=(function(){ try{ const v=JSON.parse(localStorage.getItem("e3traf_att"+NS)||"{}"); const td=new Date().toISOString().slice(0,10); return (v&&v.date===td)?(v.map||{}):{}; }catch(e){ return {}; } })();
+function saveAtt(){ try{ localStorage.setItem("e3traf_att"+NS, JSON.stringify({date:new Date().toISOString().slice(0,10), map:ATT})); }catch(e){} }
 function attOf(ph){ return ATT[ph]||null; }
 function setAtt(ph,state){
   const p=people[ph]||(people[ph]=blankPerson());
@@ -1221,7 +1258,8 @@ function waNum(ph){
 }
 /* ---- booking message: real links, Cairo date and time ---- */
 const SITE_URL="https://antonymohab.github.io/e3traf-booking/";
-const CONTACT_LOCAL="01281480010";
+function publicUrl(){ return PRIEST_ID===PRIESTS[0].id ? SITE_URL : SITE_URL+"index.html?p="+PRIEST_ID; }
+const CONTACT_LOCAL=PRIEST.phone;
 function cairoISO(){
   return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
 }
@@ -1247,7 +1285,7 @@ function bookRef(b){
   return (h>>>0).toString(36);
 }
 function cancelUrlFor(b){
-  return SITE_URL+"cancel.html?ref="+bookRef(b)+"&d="+bookingDay(b)
+  return publicUrl()+"cancel.html?ref="+bookRef(b)+"&d="+bookingDay(b)+(PRIEST_ID===PRIESTS[0].id ? "" : "&p="+PRIEST_ID)
     +"&s="+b.at.replace(":","")+"&e="+b.end.replace(":","");
 }
 function whenLabel(b){
@@ -1258,7 +1296,7 @@ function whenLabel(b){
   return day+", "+range+" (Cairo time)";
 }
 function bookingMsg(b){
-  return T[lang].msg(b.name, whenLabel(b), calUrlFor(b), cancelUrlFor(b), "https://wa.me/"+waNum(CONTACT_LOCAL));
+  return T[lang].msg(b.name, whenLabel(b), calUrlFor(b), cancelUrlFor(b), "https://wa.me/"+waNum(CONTACT_LOCAL), PRIEST.name[lang]);
 }
 function bookOf(key){ return BIBLE.old.concat(BIBLE.new).find(b=>b.k===key)||null; }
 function bookName(b){ return lang==="ar" ? b.ar : b.en; }
@@ -1303,7 +1341,7 @@ function rel(iso){
   if(days < 70) return rf.format(-Math.round(days/7),"week");
   return rf.format(-Math.round(days/30),"month");
 }
-function personOf(b){ if(!people[b.phone]) people[b.phone]={status:null,org:null,major:null,hobbies:null,photo:null,visits:[]}; return people[b.phone]; }
+function personOf(b){ if(!people[b.phone]) people[b.phone]={priest:PRIEST_ID,status:null,org:null,major:null,hobbies:null,photo:null,visits:[]}; return people[b.phone]; }
 function initials(name){ return name.trim().split(/\s+/).slice(0,2).map(w=>w[0]).join(""); }
 function historyLine(p){
   const t=T[lang];
@@ -1660,7 +1698,7 @@ function copyText(txt){
 }
 document.getElementById("miLink").onclick=function(){
   closeMenu();
-  copyText(SITE_URL).then(function(){ showToast(T[lang].copied); }, function(){ showToast(SITE_URL); });
+  copyText(publicUrl()).then(function(){ showToast(T[lang].copied); }, function(){ showToast(publicUrl()); });
 };
 document.getElementById("miOut").onclick=function(){
   closeMenu();
@@ -1773,17 +1811,36 @@ document.getElementById("prevDay").onclick=function(){ viewDay=addDays(viewDay,-
 document.getElementById("nextDay").onclick=function(){ viewDay=addDays(viewDay,1); paint(); };
 document.getElementById("goToday").onclick=function(){ viewDay=cairoISO(); paint(); };
 document.getElementById("miLang").onclick=function(){ closeMenu(); lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); if(openPhone) paintSheet(); };
+function normId(v){
+  /* one account per person: 01281480010, +201281480010 and 00201281480010 all read the same */
+  var s=String(v||"").trim().replace(/[\s\-()]/g,"");
+  if(/^\+?20\d{10}$/.test(s)) s="0"+s.replace(/^\+?20/,"");
+  else if(/^00\d{12}$/.test(s)) s="0"+s.slice(4);
+  else if(/^1\d{9}$/.test(s)) s="0"+s;
+  return s.toLowerCase();
+}
+function isMobile(s){ return /^0\d{10}$/.test(s); }
+function paintIdHint(){
+  var box=document.getElementById("idHint"); if(!box) return;
+  var n=normId(document.getElementById("email").value);
+  if(isMobile(n)){ box.textContent=T[lang].idPhone(n); box.hidden=false; }
+  else { box.hidden=true; box.textContent=""; }
+}
+document.getElementById("email").addEventListener("input",paintIdHint);
 document.getElementById("signIn").onclick=()=>{
-  const e=document.getElementById("email").value.trim().toLowerCase();
+  /* demo shell: there are no real accounts yet, so Google, an email or a mobile number opens the demo */
+  const e=normId(document.getElementById("email").value);
   const p=document.getElementById("pass").value;
-  if(e==="abouna@example.com" && p==="e3traf2026"){
+  if(e && p){
     document.getElementById("loginErr").hidden=true;
     document.getElementById("login").hidden=true;
     document.getElementById("app").hidden=false;
   } else {
+    document.getElementById("loginErr").textContent=T[lang].loginNeed;
     document.getElementById("loginErr").hidden=false;
   }
 };
+document.getElementById("gSignIn").onclick=function(){ showToast(T[lang].oauthDemo("Google")); };
 const TABS={tabToday:"paneToday",tabBookings:"paneBookings",tabSlots:"paneSlots",tabKids:"paneKids",tabLate:"paneLate"};
 function showTab(id){
   Object.keys(TABS).forEach(k=>{
