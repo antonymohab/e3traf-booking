@@ -55,6 +55,20 @@
   input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;font-size:15px;color:var(--ink);font-family:inherit}
   input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
   .field{margin-bottom:14px}
+  .phoneline{display:flex;gap:8px;align-items:stretch}
+  .cc{display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .cc .fl-img{width:22px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.10);display:block}
+  .cc .car{font-size:10px;color:var(--muted)}
+  .cc-wrap{position:relative;display:flex}
+  .phoneline input{flex:1 1 auto;min-width:0}
+  .cc-list{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:260px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(60,40,20,.16);padding:6px}
+  [dir=rtl] .cc-list{left:auto;right:0}
+  .cc-i{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;background:none;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:start}
+  .cc-i:hover{background:#f6efe6}
+  .cc-i.on{background:#f3e7d8;font-weight:700}
+  .cc-i .n{flex:1 1 auto}
+  .cc-i .d{color:var(--muted);font-variant-numeric:tabular-nums}
+  .err{font-size:12.5px;color:#b3261e;margin:8px 0 0;font-weight:600}
   .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15.5px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}
   .btn:hover{filter:brightness(1.06)}
   .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
@@ -109,8 +123,17 @@
     <span class="badge" id="t-demo">DEMO DATA</span>
     <h3 id="t-formTitle">Your details</h3>
     <p class="when" id="selWhen"></p>
-    <div class="field"><label id="t-lname" for="name">Name</label><input id="name" autocomplete="name" required></div>
-    <div class="field"><label id="t-lphone" for="phone">Mobile number</label><input id="phone" inputmode="tel" autocomplete="tel" placeholder="01xxxxxxxxx" required></div>
+    <div class="field"><label id="t-lname" for="name">Name</label><input id="name" autocomplete="name" required>
+      <p class="hint" id="t-nameHint">First name and family name.</p>
+      <p class="err" id="nameErr" hidden></p></div>
+    <div class="field"><label id="t-lphone" for="phone">Mobile number</label>
+      <div class="phoneline">
+        <div class="cc-wrap"><button class="cc" id="ccBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><img class="fl-img" id="ccFlag" alt=""><span id="ccDial">+20</span><span class="car">&#9662;</span></button>
+          <div class="cc-list" id="ccList" role="listbox" hidden></div></div>
+        <input id="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" required>
+      </div>
+      <p class="hint" id="t-phoneHint"></p>
+      <p class="err" id="phoneErr" hidden></p></div>
     <button class="btn" type="submit" id="t-confirm">Confirm booking</button>
     <p class="note" id="t-priv">Your name and number are only seen by the abouna.</p>
   </form>
@@ -230,8 +253,8 @@ const PRIEST = (function(){
 })();
 const ABOUNA = PRIEST.name;
 const T = {
-  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 function detectLang(){
   const q=new URLSearchParams(location.search).get("lang");
@@ -314,6 +337,7 @@ function paint(){
   set("t-title",t.title); set("t-sub",PRIEST.name[lang]); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
   set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
   set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
+  set("t-nameHint",t.nameHint); set("t-phoneHint",t.phoneHint(cc)); paintCC(); renderCCList();
   set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa(PRIEST.phone));
   set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
@@ -365,15 +389,125 @@ function showTimes(){
 
 document.getElementById("langBtn").onclick=function(){ lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); };
 
+/* ---------- country codes and phone normalisation ---------- */
+const COUNTRIES=[
+  {c:"EG",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAKlBMVEUAAADOESb////+/frTs0zz6s/8+fDx5cH38uTZvGXt3rLgyYDp2aXexXiDW01ZAAAAR0lEQVQoz2MQxAIYhoqgEgyoNsGZcEFli2YjDEHriNbNGIImc2Y6Ywr6XMEiuDUaQ1A5M2qpG4bK1PLyMAxBtarlSXDBoQwA6zcsph+bWPEAAAAASUVORK5CYII=",d:"20",t:"0",en:"Egypt",ar:"\u0645\u0635\u0631"},
+  {c:"US",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAVBAMAAADGNLEtAAAALVBMVEX////GU3LZjKGzGUINM2PsxtAYPWotT3hed5enma46WoBPa46zGkMkR3Jrgp+6ntXWAAAAiklEQVQY02Nwc0lJcQMSxghgw+CRVdaWkVXWooQEGFxaPLxKWjxcGJCBn1fJExAWRAJglUuAKlEEPdyXgA1A0e62LTu9bFt2CopF3iCh9LItKE5yX5tVe31tVgmq9pL0NLcy95RQJMAAdiUQo2ifCQUoKrECY0xgw6CEBWDXLogFYBfECrBahM1JAItMTcEiMDpsAAAAAElFTkSuQmCC",d:"1",t:"",en:"USA",ar:"\u0623\u0645\u0631\u064A\u0643\u0627"},
+  {c:"CA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAASFBMVEX/////ubn/oqL/Z2f/Jib/09P/7e3/AAD/+/v/Gxv/W1v/rq7/eXn/nZ3/DAz/OTn/AwP/Pj7//Pz/QED/PT3/g4P/xsb/xcWY5npoAAAAkUlEQVQoz43TyQ7DIAxFUQbDNZCx4///aTdt00ohsXdPHIFsGce33E79nO5AvRjhGCxQVYs41fMbpUIVw9MzwHwKk4sA0aUj6IdW7iNAGEobfBfmBbgC3IAld6HKllhEuzDwV6HfjJ+2OPmjrlP5pJKOx5PfsuSTOWZZY61xlWxYiufDuD3eG2FrRpiSEe5+hRcblQ+AegtNbgAAAABJRU5ErkJggg==",d:"1",t:"",en:"Canada",ar:"\u0643\u0646\u062F\u0627"},
+  {c:"GB",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAANlBMVEX////w8vfyxcx8jbJCWpAOLHFVa5sBIWnIEC7WTGLnv8qAkLTheYpecqHx0digrMfz3+T21dqBS5WQAAAApUlEQVQoz8WTyxpFMAyEpyqOuhTv/7IntImmurAzC59kfsIIhA5wnn6iASMLgzbIT2Fk6joUaAUKBsiJm+kJ0iyuR1mQBam8Cex1dINkZ6EesSZwrR8JfdYWl7AcbCRw5ypytYmPpy6w3X6jL8HXL6PxOODgTPYEcnXmFe94cuBsdJzwpIFrRwK3WPkJLQqL2aUoUVisXjOvLizWWNyMVljrV0gz/wdhEi0lRIbcAAAAAElFTkSuQmCC",d:"44",t:"0",en:"UK",ar:"\u0628\u0631\u064A\u0637\u0627\u0646\u064A\u0627"},
+  {c:"AE",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAAElBMVEUAAAAAhD1UVFRVrX7IEC7///8VlrW7AAAAJElEQVQY02NwAQFBVMBAX0FjVAARDEUFdBZUQgUQQQY0QC9BAGh6Q2h5ljhMAAAAAElFTkSuQmCC",d:"971",t:"0",en:"UAE",ar:"\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A"},
+  {c:"SA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAQlBMVEUAVDBvnoohakoTYD9bkHkGWDU7e2ACVTFDgWaBq5kmbU95pZJRinFVjXU1d1pLhm2Os6OiwbMtclRkl4EKWje50MYuwG0pAAAAnklEQVQ4y+XTuQ4DMQgEULABj+9r9/9/NV0qK0qRajP1k9AgoEBfJdBDoRJdpD5cpEtTUtJ0HWEraXNp1sCoq0ssUo/QbY3ZyoZUKa5ice9H2GXbkI6SknCrSFHkCCtszlmQMTJ2he98Hg0Doy1nc9y5GXuzcoQ2B3oemfdwbQgyO3feYwruIu+8Nu8V60FHoZ/K+BzfueOUf3iFH8EXincH0Y/Lci4AAAAASUVORK5CYII=",d:"966",t:"0",en:"Saudi Arabia",ar:"\u0627\u0644\u0633\u0639\u0648\u062F\u064A\u0629"},
+  {c:"KW",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAALVBMVEUAAAAAej3OESb////eX21Vpn4ALBYAWCuVDBtKBQ0AcTjADyIACwUTAQNBNzGY79eNAAAAU0lEQVQY02PIEsQEDDyFWAQZ2BZiEWQ4jk2QIQubIIaxIEEGvlBUABY8YIwKwIIM9BK854IKQGK8TUqoACQ4WwlT8IYSpiDnJkxBDANBgrMxxZQAsWE4B1ASXQUAAAAASUVORK5CYII=",d:"965",t:"",en:"Kuwait",ar:"\u0627\u0644\u0643\u0648\u064A\u062A"},
+  {c:"QA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAQBAMAAACW+SCeAAAAKlBMVEX///+KFTiWLEzPnq3ly9OiRWH+/f2+fJH+/Pz8+PncuMPcucOxY3uwYXgli/3YAAAAQElEQVQY02NgAAE2d0VBJAAWY+CwxSLIMCsQi0ojQSwqWbCoZDPFptIZm0psTsIqiF27KbFOwu742djMtCHsJAAW/xQZyhbn1gAAAABJRU5ErkJggg==",d:"974",t:"",en:"Qatar",ar:"\u0642\u0637\u0631"},
+  {c:"JO",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAP1BMVEXOESaaDBw0XzYxBAlAm21AQECdKywAAAAAej3////aS1vzxMn1yc7ULkD54ePSJDfuq7Lso6tkeFqqHCxiNTpRDpcLAAAAYElEQVQoz43OSQ6AMAxDUTMbaJnvf1YWVFVBCvHf5skKqmaQAqBRQKSASAGRAiJF2Xl1Zng3hdEogejS57ova7E623ALUYPuXv7RYx/YH61ZyWr+JLIMPZagz0iRkSIjb6w1EqPJOIhDAAAAAElFTkSuQmCC",d:"962",t:"0",en:"Jordan",ar:"\u0627\u0644\u0623\u0631\u062F\u0646"},
+  {c:"AU",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAdVBMVEUBIWn+/v8LKm8rRoLsS2lZa5sCI2rkACvAyNojP317jLGrtc2qtc3FzN1fc6FBWY/5w83ecIr+8vQRL3P5x9DY3ejU2OVeZpZLVIn709oYNndNZJacqcWLmrra3unVZ4Xy9Pj22uFEXJHIz94VM3XUZYPb3+rlcwqvAAAAz0lEQVQoz7WQyRKDIBBEB2STRHHfTdQs//+JQVxiSlNFDunLAPOomW4gycVnAHDi/KwLoyEJ4EjFgyQpXcBcY54C+IpmdAQNNmxavv8+C62sLyPEeVRGXTbelx72BF5BfqC16bpgB25lRnd6KucoKvuP0UaOdObT4CUkzEczNA3ItZheq2oxhKYUlMHmeNiK4ps3+7jXzFSN0W3g/jMgY5WSwS+i1BLcBrS4c6x+xrJpZGxDtgi1NpwSCAlls44rxG5vfEnxHozjvUFaw//0ApepC3HnUeodAAAAAElFTkSuQmCC",d:"61",t:"0",en:"Australia",ar:"\u0623\u0633\u062A\u0631\u0627\u0644\u064A\u0627"},
+  {c:"DE",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAYAgMAAAD16ldTAAAACVBMVEUAAADdAAD/zgDGIigcAAAAFUlEQVQY02NgoBEIhQPqMlfBAVWZANYST7G6bxb2AAAAAElFTkSuQmCC",d:"49",t:"0",en:"Germany",ar:"\u0623\u0644\u0645\u0627\u0646\u064A\u0627"},
+  {c:"FR",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAD1BMVEUAJlT////OESbvr7aqtsYrjF9NAAAAGUlEQVQoz2NgAAMWQTAwUgIDhlHBUUG8ggBpKyX5efKDZQAAAABJRU5ErkJggg==",d:"33",t:"0",en:"France",ar:"\u0641\u0631\u0646\u0633\u0627"}
+];
+let cc=COUNTRIES[0];
+const onlyDigits=function(v){ return String(v||"").replace(/[^0-9]/g,""); };
+/* one stored value per person: +<dial><national without the trunk 0> */
+function e164(){
+  let n=onlyDigits(document.getElementById("phone").value);
+  if(cc.t && n.indexOf(cc.t)===0) n=n.slice(cc.t.length);
+  return "+"+cc.d+n;
+}
+function checkPhone(){
+  const raw=document.getElementById("phone").value.trim();
+  let n=onlyDigits(raw);
+  let ok=false, err="";
+  if(cc.c==="EG"){
+    ok=/^0?1[0125][0-9]{8}$/.test(n);
+    err=T[lang].phoneErrEg;
+  }else{
+    if(cc.t && n.indexOf(cc.t)===0) n=n.slice(cc.t.length);
+    ok=n.length>=7 && n.length<=15;
+    err=T[lang].phoneErrGen;
+  }
+  return {ok:ok,err:err,value:e164()};
+}
+function checkName(){
+  const v=document.getElementById("name").value.trim().replace(/\s+/g," ");
+  const parts=v?v.split(" "):[];
+  const letters=v.replace(/[^\p{L}]/gu,"").length;
+  return {ok:parts.length>=2 && letters>=4, value:v, err:T[lang].nameErr};
+}
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(msg){ el.textContent=msg; el.hidden=false; } else { el.hidden=true; el.textContent=""; }
+}
+/* IDENTITY: the normalised phone is the primary key that will match this person to their last confession.
+   Agreed design for the lookup, not built yet because there is no database:
+   - the phone is the primary identity, but not enough on its own: a person may change number or type a second one;
+   - when the normalised phone matches nobody, fall back to the name and show the priest a possible match
+     (a known person with the same two or three names) for him to confirm himself;
+   - never merge or assume automatically, and never hide that the phone did not match;
+   - when the phone does match, show the name next to it so the priest can see the two agree.
+   When the database is connected, replace findPerson() with the real lookup by personKey(). */
+function personKey(){ return e164(); }
+function findPerson(key){ return null; /* TODO: phone first, then possible match by name, always confirmed by the priest */ }
+
+const ccBtn=document.getElementById("ccBtn"), ccList=document.getElementById("ccList");
+function paintCC(){
+  document.getElementById("ccFlag").src=cc.img;
+  document.getElementById("ccDial").textContent="+"+cc.d;
+  document.getElementById("phone").placeholder=cc.c==="EG"?"01012345678":"";
+  const h=document.getElementById("t-phoneHint"); if(h) h.textContent=T[lang].phoneHint(cc);
+}
+function renderCCList(){
+  ccList.innerHTML="";
+  COUNTRIES.forEach(function(x){
+    const b=document.createElement("button");
+    b.type="button"; b.className="cc-i"+((x.c===cc.c&&x.d===cc.d)?" on":""); b.setAttribute("role","option");
+    const f=document.createElement("img"); f.className="fl-img"; f.src=x.img; f.alt="";
+    const n=document.createElement("span"); n.className="n"; n.textContent=x[lang];
+    const d=document.createElement("span"); d.className="d"; d.textContent="+"+x.d;
+    b.append(f,n,d);
+    b.onclick=function(){
+      cc=x; paintCC(); renderCCList(); ccList.hidden=true; ccBtn.setAttribute("aria-expanded","false");
+      if(document.getElementById("phone").value) showErr("phoneErr", checkPhone().ok?"":checkPhone().err);
+    };
+    ccList.appendChild(b);
+  });
+}
+ccBtn.onclick=function(){
+  const open=ccList.hidden;
+  ccList.hidden=!open; ccBtn.setAttribute("aria-expanded",String(open));
+  if(open) ccList.scrollTop=0;
+};
+document.addEventListener("click",function(ev){
+  if(ccList.hidden) return;
+  if(ccList.contains(ev.target) || ccBtn.contains(ev.target)) return;
+  ccList.hidden=true; ccBtn.setAttribute("aria-expanded","false");
+});
+document.getElementById("phone").addEventListener("input",function(){
+  const v=this.value.trim();
+  if(/^(\+|00)/.test(v)){
+    const dg=onlyDigits(v.replace(/^\+/,""));
+    let best=null;
+    COUNTRIES.forEach(function(x){ if(dg.indexOf(x.d)===0 && (!best || x.d.length>best.d.length)) best=x; });
+    if(best){ cc=best; this.value=dg.slice(best.d.length); paintCC(); renderCCList(); }
+  }
+  showErr("phoneErr","");
+});
+document.getElementById("name").addEventListener("input",function(){ showErr("nameErr",""); });
+
 document.getElementById("form").onsubmit=(e)=>{
   e.preventDefault();
   const t=T[lang];
-  const start=new Date(document.getElementById("form").dataset.start);
+  const nm=checkName(), ph=checkPhone();
+  showErr("nameErr", nm.ok?"":nm.err);
+  showErr("phoneErr", ph.ok?"":ph.err);
+  if(!nm.ok || !ph.ok){ (nm.ok?document.getElementById("phone"):document.getElementById("name")).focus(); return; }
+  const booking={name:nm.value, phone:ph.value, personKey:personKey(), priest:PRIEST.id, start:document.getElementById("form").dataset.start};
+  const prior=findPerson(booking.personKey); /* stays null until the database is on */
+  const start=new Date(booking.start);
   const end=new Date(start.getTime()+30*60000);
   document.getElementById("form").hidden=true;
   const done=document.getElementById("done"); done.hidden=false;
   const sum=document.getElementById("sum"); sum.innerHTML="";
-  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]]].forEach(pair=>{
+  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]],[t.mob,booking.phone]].forEach(pair=>{
     const row=document.createElement("div"); const a=document.createElement("span"); a.textContent=pair[0];
     const b=document.createElement("span"); b.textContent=pair[1]; row.append(a,b); sum.appendChild(row);
   });
