@@ -216,10 +216,22 @@
 
 </script>
 <script>
-const ABOUNA = {en:"Fr. Maximous Adel", ar:"أبونا مكسيموس عادل"};
+/* One entry per priest. The public page reads the priest from the link: index.html?p=<id>
+   With no p= in the link it is the first priest, so the existing link keeps working as it is. */
+const PRIESTS = [
+  {id:"maksimos", name:{en:"Fr. Maximous Adel", ar:"أبونا مكسيموس عادل"}, phone:"01281480010",
+   rules:[{d:0,from:[16,0],to:[18,0]},{d:2,from:[17,30],to:[19,30]},{d:5,from:[17,0],to:[20,0]}]},
+  {id:"youssef", name:{en:"Fr. Youssef Hanna", ar:"أبونا يوسف حنا"}, phone:"01000000000",
+   rules:[{d:1,from:[17,0],to:[19,0]},{d:3,from:[18,0],to:[20,0]},{d:6,from:[16,0],to:[18,0]}]}
+];
+const PRIEST = (function(){
+  const id = new URLSearchParams(location.search).get("p") || PRIESTS[0].id;
+  return PRIESTS.filter(function(p){ return p.id===id; })[0] || PRIESTS[0];
+})();
+const ABOUNA = PRIEST.name;
 const T = {
-  en:{title:"Confession Booking",sub:"Fr. Maximous Adel",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:"We will send you the details on WhatsApp from 01281480010.",foot:"Contact 01281480010",admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u){return "Book a confession with Fr. Maximous Adel, 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا مكسيموس عادل",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:"هنبعتلك التفاصيل على واتساب من 01281480010.",foot:"للتواصل 01281480010",admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u){return "احجز اعترافك مع أبونا مكسيموس عادل، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Fr. Maximous Adel",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا مكسيموس عادل",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 function detectLang(){
   const q=new URLSearchParams(location.search).get("lang");
@@ -234,7 +246,7 @@ let lang = detectLang();
 let openDay = null;
 let calMonth = null;
 
-const RULES = [{d:5,from:[17,0],to:[20,0]},{d:0,from:[16,0],to:[18,0]},{d:2,from:[17,30],to:[19,30]}];
+const RULES = PRIEST.rules;
 const TZ = "Africa/Cairo";
 function cairoParts(d){
   const p={};
@@ -299,10 +311,10 @@ function paint(){
   document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
   document.title=t.title;
   const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
-  set("t-title",t.title); set("t-sub",t.sub); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
+  set("t-title",t.title); set("t-sub",PRIEST.name[lang]); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
   set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
   set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
-  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa);
+  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa(PRIEST.phone));
   set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
 
