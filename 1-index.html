@@ -1,0 +1,620 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#f6f2ea">
+<title>Confession Booking</title>
+<style>
+  :root{
+    --bg:#f6f2ea; --card:#fffdf9; --ink:#2a2119; --muted:#7c6b58;
+    --accent:#7c1f2c; --soft:#f1e4e3; --gold:#b28a3f;
+    --line:#e9dfd0; --ok:#2f6b45; --radius:16px;
+    --shadow:0 1px 2px rgba(42,33,25,.06),0 10px 30px rgba(42,33,25,.07);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:var(--bg);color:var(--ink);line-height:1.55;
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,"Noto Naskh Arabic","Geeza Pro",Tahoma,sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:640px;margin:0 auto;padding:22px 16px 56px}
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 20px}
+  .brand{display:flex;align-items:center;gap:12px;min-width:0}
+  .mark{width:44px;height:44px;border-radius:13px;background:var(--accent);display:grid;place-items:center;flex:0 0 auto;box-shadow:var(--shadow)}
+  .mark svg{width:22px;height:22px;fill:#fff}
+  h1{font-size:19px;margin:0;letter-spacing:.2px}
+  .sub{margin:2px 0 0;font-size:12.5px;color:var(--muted)}
+  .lang{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:9px 15px;font-size:13px;font-weight:700;cursor:pointer;flex:0 0 auto}
+  .lang:hover{border-color:var(--gold)}
+  .lead{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:15px 18px;box-shadow:var(--shadow);margin-bottom:18px}
+  .lead p{margin:0;font-size:14.5px;color:#4a3c2e}
+  .sec{font-size:13px;margin:0 0 12px;color:var(--muted);font-weight:800;letter-spacing:.4px}
+  .daygrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+  .daycard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:13px 15px;box-shadow:var(--shadow);cursor:pointer;text-align:start;font-family:inherit;color:var(--ink);transition:.15s}
+  .daycard:hover:not([disabled]){border-color:var(--accent)}
+  .daycard[disabled]{cursor:not-allowed;opacity:.55}
+  .daycard b{display:block;font-size:15px;line-height:1.3}
+  .daycard span{display:block;font-size:12.5px;color:var(--muted)}
+  .daycard .pill{display:inline-block;margin-top:7px;font-size:11px;font-weight:800;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--accent)}
+  .daycard .pill.full{background:#efe8dc;color:#a8998a}
+  .back{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;margin-bottom:14px}
+  .back:hover{border-color:var(--accent);color:var(--accent)}
+  .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;margin-bottom:10px}
+  .slot{border:1px solid var(--line);background:#fff;border-radius:11px;padding:10px 6px;font-size:13.5px;font-weight:700;cursor:pointer;color:var(--ink);transition:.15s;text-align:center;font-family:inherit;font-variant-numeric:tabular-nums}
+  .slot:hover:not([disabled]){border-color:var(--accent);color:var(--accent)}
+  .slot[disabled]{cursor:not-allowed;color:#b9ac9b;background:#f4efe6;border-style:dashed;font-weight:500}
+  .slot small{display:block;font-size:10.5px;font-weight:600;margin-top:2px;letter-spacing:.2px}
+  .slot.sel,.slot.sel:hover,.slot.sel:focus{background:#7c1f2c !important;border:1px solid #7c1f2c !important;color:#fff !important}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:18px;margin-bottom:16px}
+  .panel h3{margin:0 0 4px;font-size:16px}
+  .panel .when{margin:0 0 16px;font-size:14px;color:var(--accent);font-weight:700}
+  label{display:block;font-size:13px;font-weight:700;color:var(--muted);margin:0 0 6px}
+  input{width:100%;border:1px solid var(--line);background:#fff;border-radius:11px;padding:12px 13px;font-size:15px;color:var(--ink);font-family:inherit}
+  input:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+  .field{margin-bottom:14px}
+  .phoneline{display:flex;gap:8px;align-items:stretch}
+  .cc{display:flex;align-items:center;gap:6px;padding:0 10px;border:1px solid var(--line);border-radius:10px;background:#fff;font:inherit;font-size:15px;font-weight:700;color:var(--ink);cursor:pointer;white-space:nowrap}
+  .cc .fl-img{width:22px;height:15px;object-fit:cover;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.10);display:block}
+  .cc .car{font-size:10px;color:var(--muted)}
+  .cc-wrap{position:relative;display:flex}
+  .phoneline input{flex:1 1 auto;min-width:0}
+  .cc-list{position:absolute;top:calc(100% + 6px);left:0;z-index:40;width:260px;max-height:260px;overflow:auto;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(60,40,20,.16);padding:6px}
+  [dir=rtl] .cc-list{left:auto;right:0}
+  .cc-i{display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:0;background:none;border-radius:9px;font:inherit;font-size:14px;color:var(--ink);cursor:pointer;text-align:start}
+  .cc-i:hover{background:#f6efe6}
+  .cc-i.on{background:#f3e7d8;font-weight:700}
+  .cc-i .n{flex:1 1 auto}
+  .cc-i .d{color:var(--muted);font-variant-numeric:tabular-nums}
+  .err{font-size:12.5px;color:#b3261e;margin:8px 0 0;font-weight:600}
+  .btn{display:block;width:100%;border:0;border-radius:12px;background:var(--accent);color:#fff;font-size:15.5px;font-weight:800;padding:14px;cursor:pointer;font-family:inherit;text-align:center;text-decoration:none}
+  .btn:hover{filter:brightness(1.06)}
+  .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
+  .done{text-align:center}
+  #viewDone{max-width:520px;margin:0 auto}
+  .tick{width:56px;height:56px;border-radius:50%;background:#e8f2ea;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
+  .summary{background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0 16px;text-align:start}
+  .summary div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:5px 0}
+  .summary span:first-child{color:var(--muted)}
+  .summary span:last-child{font-weight:700}
+  footer{margin-top:26px;text-align:center;font-size:12.5px;color:var(--muted)}
+  footer a{color:var(--muted)}
+  .pickwrap{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}
+  .pickwrap .calcol{flex:1 1 300px;min-width:260px}
+  .pickwrap .timescol{flex:1 1 240px;min-width:220px}
+  .timescol h2{margin-top:0}
+  .hint{font-size:12.5px;color:var(--muted);margin:10px 0 0}
+  .weekbar{font-size:12.5px;color:var(--muted);margin:0 0 14px;padding:10px 13px;border:1px solid var(--line);border-radius:12px;background:#fbf7f0}
+  .hdr-actions{display:flex;gap:8px;align-items:center}
+  [hidden]{display:none !important}
+  .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">
+      <div class="mark"><svg viewBox="0 0 24 24"><path d="M10.6 2h2.8v5.4H19v2.7h-5.6V22h-2.8V10.1H5V7.4h5.6z"/></svg></div>
+      <div><h1 id="t-title">Confession Booking</h1><p class="sub" id="t-sub">Fr. Filopater Fouad</p></div>
+    </div>
+    <button class="lang" id="langBtn" type="button">العربية</button>
+  </header>
+
+  <div class="lead"><p id="t-lead">Pick a day, then the time that suits you. Each confession is 30 minutes.</p></div>
+
+  <section id="viewDays">
+    <h2 class="sec" id="t-pickDay">Pick a day</h2>
+    <p class="weekbar" id="t-weekNote"></p>
+    <div class="pickwrap">
+      <div class="calcol"><div id="cal"></div></div>
+      <div class="timescol">
+        <div id="viewTimes" hidden>
+          <h2 class="sec" id="dayTitle"></h2>
+          <div class="slots" id="slotList"></div>
+          <p class="note" id="t-takenNote">Grey times are already taken.</p>
+        </div>
+        <p class="hint" id="t-pickHint">Days in blue have open times.</p>
+      </div>
+    </div>
+  </section>
+
+  <form class="panel" id="form" hidden>
+    <span class="badge" id="t-demo">DEMO DATA</span>
+    <h3 id="t-formTitle">Your details</h3>
+    <p class="when" id="selWhen"></p>
+    <div class="field"><label id="t-lname" for="name">Name</label><input id="name" autocomplete="name" required>
+      <p class="hint" id="t-nameHint">First name and family name.</p>
+      <p class="err" id="nameErr" hidden></p></div>
+    <div class="field"><label id="t-lphone" for="phone">Mobile number</label>
+      <div class="phoneline">
+        <div class="cc-wrap"><button class="cc" id="ccBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Country code"><img class="fl-img" id="ccFlag" alt=""><span id="ccDial">+20</span><span class="car">&#9662;</span></button>
+          <div class="cc-list" id="ccList" role="listbox" hidden></div></div>
+        <input id="phone" inputmode="tel" autocomplete="tel" placeholder="01012345678" required>
+      </div>
+      <p class="hint" id="t-phoneHint"></p>
+      <p class="err" id="phoneErr" hidden></p></div>
+    <button class="btn" type="submit" id="t-confirm">Confirm booking</button>
+    <p class="note" id="t-priv">Your name and number are only seen by the abouna.</p>
+  </form>
+
+  <section id="viewDone" hidden>
+    <div class="panel done" id="done">
+      <div class="tick">✓</div>
+      <h3 id="t-doneTitle">Your confession is booked</h3>
+      <div class="summary" id="sum"></div>
+      <a class="btn" id="calBtn" rel="noopener" href="#">Add to my phone calendar</a>
+      <p class="note" id="t-wa">We will send you the details on WhatsApp from 01281480010.</p>
+    </div>
+  </section>
+
+</div>
+<script>
+/* Shared month calendar for the booking page and the abouna dashboard.
+   MonthCal.render(root, state) where state = {
+     month: Date (any day in the month shown),
+     selected: "YYYY-MM-DD" | null,
+     open: {"YYYY-MM-DD": true},      days with free slots (light blue, clickable)
+     busy: {"YYYY-MM-DD": true},      days with calendar blocks (small underline)
+     allowAll: true,                  every day clickable (dashboard)
+     lang: "en" | "ar",
+     onPick: fn(iso), onMonth: fn(delta)
+   } */
+(function(){
+  if(window.MonthCal) return;
+  var CSS = ''
+   + '.mcal{background:#fff;border:1px solid var(--line,#e6ddcf);border-radius:14px;padding:12px}'
+   + '.mcal-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}'
+   + '.mcal-title{font-size:14.5px;font-weight:800;color:var(--ink,#2a2119)}'
+   + '.mcal-nav{width:32px;height:32px;border-radius:9px;border:1px solid var(--line,#e6ddcf);background:#fff;color:var(--accent,#7c1f2c);font-size:16px;line-height:1;cursor:pointer;font-family:inherit;display:grid;place-items:center}'
+   + '.mcal-nav:hover{border-color:var(--accent,#7c1f2c)}'
+   + '.mcal-wd{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:0 0 4px}'
+   + '.mcal-wd span{text-align:center;font-size:10.5px;font-weight:800;color:#8b7d6d;text-transform:uppercase;letter-spacing:.3px}'
+   + '.mcal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}'
+   + '.mcal-day{position:relative;aspect-ratio:1/1;border:1px solid transparent;background:transparent;border-radius:9px;font-size:13px;font-weight:700;color:#2a2119;font-family:inherit;display:grid;place-items:center;cursor:default;font-variant-numeric:tabular-nums;padding:0}'
+   + '.mcal-day.mute{color:#c9bcaa;font-weight:600}'
+   + '.mcal-day.open{background:#dbeafe;color:#1e3a8a;cursor:pointer;border-color:#bfdbfe}'
+   + '.mcal-day.open:hover{border-color:#2563eb}'
+   + '.mcal-day.all{cursor:pointer}'
+   + '.mcal-day.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}'
+   + '.mcal-day.busy:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#d9812e}'
+   + '.mcal-day.sel.busy:after{background:#fcd34d}'
+   + '.mcal-day:disabled{opacity:1}';
+  function ensureCss(){
+    if(document.getElementById('mcal-css')) return;
+    var s=document.createElement('style'); s.id='mcal-css'; s.textContent=CSS; document.head.appendChild(s);
+  }
+  var WD_EN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var WD_AR=['أحد','اثنين','ثلاثاء','أربعاء','خميس','جمعة','سبت'];
+  function isoOf(y,m,d){ var p=function(n){return String(n).padStart(2,'0');}; return y+'-'+p(m+1)+'-'+p(d); }
+  function render(root, st){
+    if(!root) return;
+    ensureCss();
+    st = st || {};
+    var lang = st.lang || 'en';
+    var loc = lang==='ar' ? 'ar-EG' : 'en-GB';
+    var month = st.month || new Date();
+    var y = month.getFullYear(), m = month.getMonth();
+    root.className = 'mcal';
+    root.innerHTML = '';
+    var top = document.createElement('div'); top.className='mcal-top';
+    var prev = document.createElement('button'); prev.type='button'; prev.className='mcal-nav'; prev.setAttribute('aria-label', lang==='ar'?'الشهر السابق':'Previous month'); prev.textContent = lang==='ar' ? '›' : '‹';
+    var next = document.createElement('button'); next.type='button'; next.className='mcal-nav'; next.setAttribute('aria-label', lang==='ar'?'الشهر الجاي':'Next month'); next.textContent = lang==='ar' ? '‹' : '›';
+    var title = document.createElement('div'); title.className='mcal-title';
+    title.textContent = new Intl.DateTimeFormat(loc,{month:'long',year:'numeric'}).format(new Date(y,m,1));
+    if(st.onMonth){ prev.onclick=function(){ st.onMonth(-1); }; next.onclick=function(){ st.onMonth(1); }; }
+    top.append(prev,title,next);
+    var wd = document.createElement('div'); wd.className='mcal-wd';
+    (lang==='ar'?WD_AR:WD_EN).forEach(function(w){ var s=document.createElement('span'); s.textContent=w; wd.appendChild(s); });
+    var grid = document.createElement('div'); grid.className='mcal-grid';
+    var first = new Date(y,m,1);
+    var startPad = first.getDay();
+    var daysInMonth = new Date(y,m+1,0).getDate();
+    var prevDays = new Date(y,m,0).getDate();
+    var cells = Math.ceil((startPad+daysInMonth)/7)*7;
+    var todayISO = new Date().toISOString().slice(0,10);
+    for(var i=0;i<cells;i++){
+      var b=document.createElement('button'); b.type='button'; b.className='mcal-day';
+      var dnum, curY=y, curM=m, mute=false;
+      if(i<startPad){ dnum=prevDays-startPad+1+i; curM=m-1; mute=true; }
+      else if(i>=startPad+daysInMonth){ dnum=i-startPad-daysInMonth+1; curM=m+1; mute=true; }
+      else { dnum=i-startPad+1; }
+      var dd=new Date(curY,curM,dnum);
+      var key=isoOf(dd.getFullYear(),dd.getMonth(),dd.getDate());
+      b.textContent = new Intl.NumberFormat(loc).format(dnum);
+      if(mute) b.classList.add('mute');
+      var isOpen = !!(st.open && st.open[key]);
+      if(isOpen && !mute) b.classList.add('open');
+      if(st.allowAll && !mute) b.classList.add('all');
+      if(st.selected === key) b.classList.add('sel');
+      if(st.busy && st.busy[key] && !mute) b.classList.add('busy');
+      if(key===todayISO) b.setAttribute('aria-current','date');
+      var clickable = !mute && (isOpen || st.allowAll);
+      b.disabled = !clickable;
+      if(clickable && st.onPick){ b.onclick = (function(k){ return function(){ st.onPick(k); }; })(key); }
+      grid.appendChild(b);
+    }
+    root.append(top,wd,grid);
+  }
+  window.MonthCal = {render:render};
+})();
+
+</script>
+<script>
+/* One entry per priest. The public page reads the priest from the link: index.html?p=<id>
+   With no p= in the link it is the first priest, so the existing link keeps working as it is. */
+const PRIESTS = [
+  {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتير فؤاد"}, phone:"01281480010",
+   rules:[{d:0,from:[16,0],to:[18,0]},{d:2,from:[17,30],to:[19,30]},{d:5,from:[17,0],to:[20,0]}]},
+  {id:"youssef", name:{en:"Fr. Youssef Hanna", ar:"أبونا يوسف حنا"}, phone:"01000000000",
+   rules:[{d:1,from:[17,0],to:[19,0]},{d:3,from:[18,0],to:[20,0]},{d:6,from:[16,0],to:[18,0]}]}
+];
+const PRIEST = (function(){
+  const id = new URLSearchParams(location.search).get("p") || PRIESTS[0].id;
+  return PRIESTS.filter(function(p){ return p.id===id; })[0] || PRIESTS[0];
+})();
+const ABOUNA = PRIEST.name;
+const T = {
+  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my phone calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف لتقويم الموبايل",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+};
+function detectLang(){
+  const q=new URLSearchParams(location.search).get("lang");
+  if(q==="ar"||q==="en") return q;
+  const saved=localStorage.getItem("e3traf_lang");
+  if(saved==="ar"||saved==="en") return saved;
+  const list=(navigator.languages && navigator.languages.length) ? navigator.languages : [navigator.language||"en"];
+  for(let i=0;i<list.length;i++){ if(String(list[i]).toLowerCase().indexOf("ar")===0) return "ar"; }
+  return "en";
+}
+let lang = detectLang();
+let openDay = null;
+let selectedStart = null;
+let calMonth = null;
+
+const RULES = PRIEST.rules;
+const TZ = "Africa/Cairo";
+function cairoParts(d){
+  const p={};
+  new Intl.DateTimeFormat("en-GB",{timeZone:TZ,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:false}).formatToParts(d).forEach(function(x){ if(x.type!=="literal") p[x.type]=x.value; });
+  return p;
+}
+function cairoOffsetMs(utcMs){
+  const p=cairoParts(new Date(utcMs));
+  const asUTC=Date.UTC(+p.year,+p.month-1,+p.day,(+p.hour)%24,+p.minute,+p.second);
+  return asUTC-utcMs;
+}
+function cairoInstant(y,m,d,hh,mm){
+  const guess=Date.UTC(y,m,d,hh,mm);
+  return new Date(guess-cairoOffsetMs(guess));
+}
+function cairoToday(){
+  const p=cairoParts(new Date());
+  return {y:+p.year,m:+p.month-1,d:+p.day};
+}
+function demoSlots(){
+  const out=[]; const base=cairoToday();
+  for(let i=0;i<21;i++){
+    const day=new Date(Date.UTC(base.y,base.m,base.d+i));
+    const y=day.getUTCFullYear(), mo=day.getUTCMonth(), da=day.getUTCDate();
+    const r=RULES.find(function(x){ return x.d===day.getUTCDay(); }); if(!r) continue;
+    for(let m=r.from[0]*60+r.from[1]; m+30<=r.to[0]*60+r.to[1]; m+=30){
+      out.push({start:cairoInstant(y,mo,da,Math.floor(m/60),m%60),taken:((i*7+m/30)%9===4)});
+    }
+  }
+  return out;
+}
+const fmtDay=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtWeekday=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{weekday:"long",timeZone:TZ}).format(d);
+const fmtDate=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{day:"numeric",month:"long",timeZone:TZ}).format(d);
+const fmtTime=(d)=>new Intl.DateTimeFormat(lang==="ar"?"ar-EG":"en-GB",{hour:"numeric",minute:"2-digit",hour12:true,timeZone:TZ}).format(d);
+const nf=(n)=>new Intl.NumberFormat(lang==="ar"?"ar-EG":"en-GB").format(n);
+const iso=(d)=>{const p=n=>String(n).padStart(2,"0");return d.getFullYear()+p(d.getMonth()+1)+p(d.getDate())+"T"+p(d.getHours())+p(d.getMinutes())+"00"};
+const key=(d)=>{ const p=cairoParts(d); return p.year+"-"+p.month+"-"+p.day; };
+
+function weekWindow(){
+  const t=cairoToday(), dayMs=86400000;
+  const base=Date.UTC(t.y,t.m,t.d);
+  const dow=new Date(base).getUTCDay();          // 0 Sunday .. 6 Saturday
+  const start=base-((dow+1)%7)*dayMs;            // back to the Saturday that opened this week
+  return {start:new Date(start), end:new Date(start+6*dayMs), today:new Date(base)};
+}
+function daysMap(){
+  const map=new Map();
+  const wk=weekWindow();
+  const from=key(wk.start), to=key(wk.end), today=key(wk.today);
+  demoSlots().forEach(function(s){
+    const k=key(s.start);
+    if(k<from || k>to || k<today) return;        // public page only ever shows the current week, Saturday to Friday
+    if(!map.has(k)) map.set(k,{date:s.start,slots:[]});
+    map.get(k).slots.push(s);
+  });
+  return [...map.values()];
+}
+
+function paint(){
+  const t=T[lang];
+  document.documentElement.lang=lang; document.documentElement.dir=lang==="ar"?"rtl":"ltr";
+  document.title=t.title;
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-title",t.title); set("t-sub",PRIEST.name[lang]); set("t-lead",t.lead); set("t-pickDay",t.pickDay);
+  set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
+  set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
+  set("t-nameHint",t.nameHint); set("t-phoneHint",t.phoneHint(cc)); paintCC(); renderCCList();
+  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",calLabel()); set("t-wa",t.wa(PRIEST.phone));
+  if(!document.getElementById("viewDone").hidden) paintConfirm(lastBooking());
+  set("t-demo",t.demo);
+  document.getElementById("langBtn").textContent=t.lang;
+
+  const days=daysMap();
+  const open={};
+  days.forEach(function(d){ if(d.slots.some(function(s){ return !s.taken; })) open[key(d.date)]=true; });
+  const anyOpen=Object.keys(open).length>0;
+  set("t-pickHint", anyOpen ? t.pickHint : t.weekEmpty);
+  const wk=weekWindow();
+  set("t-weekNote", t.weekNote(fmtDate(wk.start)+" – "+fmtDate(wk.end)));
+  if(!calMonth){ const first=days.length?days[0].date:new Date(); const cp=cairoParts(first); calMonth=new Date(cp.year, (+cp.month)-1, 1); }
+  MonthCal.render(document.getElementById("cal"),{
+    month:calMonth,
+    selected:openDay?key(openDay.date):null,
+    open:open,
+    lang:lang,
+    onMonth:function(delta){ calMonth=new Date(calMonth.getFullYear(),calMonth.getMonth()+delta,1); paint(); },
+    onPick:function(k){ const d=days.find(function(x){ return key(x.date)===k; }); if(d){ openDay=d; paint(); } }
+  });
+  if(openDay){ showTimes(); } else { document.getElementById("viewTimes").hidden=true; }
+}
+
+function showTimes(){
+  const t=T[lang];
+  document.getElementById("viewTimes").hidden=false;
+  document.getElementById("dayTitle").textContent=fmtDay(openDay.date);
+  const grid=document.getElementById("slotList"); grid.innerHTML="";
+  openDay.slots.forEach(s=>{
+    const b=document.createElement("button"); b.type="button"; b.className="slot";
+    b.appendChild(document.createTextNode(fmtTime(s.start)));
+    if(s.taken){ const sm=document.createElement("small"); sm.textContent=t.taken; b.appendChild(sm); }
+    b.disabled=s.taken;
+    b.onclick=()=>{
+      document.querySelectorAll(".slot").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel");
+      document.getElementById("selWhen").textContent=fmtDay(s.start)+" · "+fmtTime(s.start)+" · "+t.with+" "+ABOUNA[lang];
+      selectedStart=s.start;
+      document.getElementById("form").hidden=false;
+      document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"});
+      document.getElementById("form").dataset.start=s.start.toISOString();
+    };
+    grid.appendChild(b);
+  });
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+
+
+
+document.getElementById("langBtn").onclick=function(){ lang=lang==="en"?"ar":"en"; localStorage.setItem("e3traf_lang",lang); paint(); };
+
+/* ---------- country codes and phone normalisation ---------- */
+const COUNTRIES=[
+  {c:"EG",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAKlBMVEUAAADOESb////+/frTs0zz6s/8+fDx5cH38uTZvGXt3rLgyYDp2aXexXiDW01ZAAAAR0lEQVQoz2MQxAIYhoqgEgyoNsGZcEFli2YjDEHriNbNGIImc2Y6Ywr6XMEiuDUaQ1A5M2qpG4bK1PLyMAxBtarlSXDBoQwA6zcsph+bWPEAAAAASUVORK5CYII=",d:"20",t:"0",en:"Egypt",ar:"\u0645\u0635\u0631"},
+  {c:"US",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAVBAMAAADGNLEtAAAALVBMVEX////GU3LZjKGzGUINM2PsxtAYPWotT3hed5enma46WoBPa46zGkMkR3Jrgp+6ntXWAAAAiklEQVQY02Nwc0lJcQMSxghgw+CRVdaWkVXWooQEGFxaPLxKWjxcGJCBn1fJExAWRAJglUuAKlEEPdyXgA1A0e62LTu9bFt2CopF3iCh9LItKE5yX5tVe31tVgmq9pL0NLcy95RQJMAAdiUQo2ifCQUoKrECY0xgw6CEBWDXLogFYBfECrBahM1JAItMTcEiMDpsAAAAAElFTkSuQmCC",d:"1",t:"",en:"USA",ar:"\u0623\u0645\u0631\u064A\u0643\u0627"},
+  {c:"CA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAASFBMVEX/////ubn/oqL/Z2f/Jib/09P/7e3/AAD/+/v/Gxv/W1v/rq7/eXn/nZ3/DAz/OTn/AwP/Pj7//Pz/QED/PT3/g4P/xsb/xcWY5npoAAAAkUlEQVQoz43TyQ7DIAxFUQbDNZCx4///aTdt00ohsXdPHIFsGce33E79nO5AvRjhGCxQVYs41fMbpUIVw9MzwHwKk4sA0aUj6IdW7iNAGEobfBfmBbgC3IAld6HKllhEuzDwV6HfjJ+2OPmjrlP5pJKOx5PfsuSTOWZZY61xlWxYiufDuD3eG2FrRpiSEe5+hRcblQ+AegtNbgAAAABJRU5ErkJggg==",d:"1",t:"",en:"Canada",ar:"\u0643\u0646\u062F\u0627"},
+  {c:"GB",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAANlBMVEX////w8vfyxcx8jbJCWpAOLHFVa5sBIWnIEC7WTGLnv8qAkLTheYpecqHx0digrMfz3+T21dqBS5WQAAAApUlEQVQoz8WTyxpFMAyEpyqOuhTv/7IntImmurAzC59kfsIIhA5wnn6iASMLgzbIT2Fk6joUaAUKBsiJm+kJ0iyuR1mQBam8Cex1dINkZ6EesSZwrR8JfdYWl7AcbCRw5ypytYmPpy6w3X6jL8HXL6PxOODgTPYEcnXmFe94cuBsdJzwpIFrRwK3WPkJLQqL2aUoUVisXjOvLizWWNyMVljrV0gz/wdhEi0lRIbcAAAAAElFTkSuQmCC",d:"44",t:"0",en:"UK",ar:"\u0628\u0631\u064A\u0637\u0627\u0646\u064A\u0627"},
+  {c:"AE",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAAElBMVEUAAAAAhD1UVFRVrX7IEC7///8VlrW7AAAAJElEQVQY02NwAQFBVMBAX0FjVAARDEUFdBZUQgUQQQY0QC9BAGh6Q2h5ljhMAAAAAElFTkSuQmCC",d:"971",t:"0",en:"UAE",ar:"\u0627\u0644\u0625\u0645\u0627\u0631\u0627\u062A"},
+  {c:"SA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbCAMAAAA5zj1cAAAAQlBMVEUAVDBvnoohakoTYD9bkHkGWDU7e2ACVTFDgWaBq5kmbU95pZJRinFVjXU1d1pLhm2Os6OiwbMtclRkl4EKWje50MYuwG0pAAAAnklEQVQ4y+XTuQ4DMQgEULABj+9r9/9/NV0qK0qRajP1k9AgoEBfJdBDoRJdpD5cpEtTUtJ0HWEraXNp1sCoq0ssUo/QbY3ZyoZUKa5ice9H2GXbkI6SknCrSFHkCCtszlmQMTJ2he98Hg0Doy1nc9y5GXuzcoQ2B3oemfdwbQgyO3feYwruIu+8Nu8V60FHoZ/K+BzfueOUf3iFH8EXincH0Y/Lci4AAAAASUVORK5CYII=",d:"966",t:"0",en:"Saudi Arabia",ar:"\u0627\u0644\u0633\u0639\u0648\u062F\u064A\u0629"},
+  {c:"KW",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUBAMAAAANaGKIAAAALVBMVEUAAAAAej3OESb////eX21Vpn4ALBYAWCuVDBtKBQ0AcTjADyIACwUTAQNBNzGY79eNAAAAU0lEQVQY02PIEsQEDDyFWAQZ2BZiEWQ4jk2QIQubIIaxIEEGvlBUABY8YIwKwIIM9BK854IKQGK8TUqoACQ4WwlT8IYSpiDnJkxBDANBgrMxxZQAsWE4B1ASXQUAAAAASUVORK5CYII=",d:"965",t:"",en:"Kuwait",ar:"\u0627\u0644\u0643\u0648\u064A\u062A"},
+  {c:"QA",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAQBAMAAACW+SCeAAAAKlBMVEX///+KFTiWLEzPnq3ly9OiRWH+/f2+fJH+/Pz8+PncuMPcucOxY3uwYXgli/3YAAAAQElEQVQY02NgAAE2d0VBJAAWY+CwxSLIMCsQi0ojQSwqWbCoZDPFptIZm0psTsIqiF27KbFOwu742djMtCHsJAAW/xQZyhbn1gAAAABJRU5ErkJggg==",d:"974",t:"",en:"Qatar",ar:"\u0642\u0637\u0631"},
+  {c:"JO",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAP1BMVEXOESaaDBw0XzYxBAlAm21AQECdKywAAAAAej3////aS1vzxMn1yc7ULkD54ePSJDfuq7Lso6tkeFqqHCxiNTpRDpcLAAAAYElEQVQoz43OSQ6AMAxDUTMbaJnvf1YWVFVBCvHf5skKqmaQAqBRQKSASAGRAiJF2Xl1Zng3hdEogejS57ova7E623ALUYPuXv7RYx/YH61ZyWr+JLIMPZagz0iRkSIjb6w1EqPJOIhDAAAAAElFTkSuQmCC",d:"962",t:"0",en:"Jordan",ar:"\u0627\u0644\u0623\u0631\u062F\u0646"},
+  {c:"AU",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAUCAMAAADImI+JAAAAdVBMVEUBIWn+/v8LKm8rRoLsS2lZa5sCI2rkACvAyNojP317jLGrtc2qtc3FzN1fc6FBWY/5w83ecIr+8vQRL3P5x9DY3ejU2OVeZpZLVIn709oYNndNZJacqcWLmrra3unVZ4Xy9Pj22uFEXJHIz94VM3XUZYPb3+rlcwqvAAAAz0lEQVQoz7WQyRKDIBBEB2STRHHfTdQs//+JQVxiSlNFDunLAPOomW4gycVnAHDi/KwLoyEJ4EjFgyQpXcBcY54C+IpmdAQNNmxavv8+C62sLyPEeVRGXTbelx72BF5BfqC16bpgB25lRnd6KucoKvuP0UaOdObT4CUkzEczNA3ItZheq2oxhKYUlMHmeNiK4ps3+7jXzFSN0W3g/jMgY5WSwS+i1BLcBrS4c6x+xrJpZGxDtgi1NpwSCAlls44rxG5vfEnxHozjvUFaw//0ApepC3HnUeodAAAAAElFTkSuQmCC",d:"61",t:"0",en:"Australia",ar:"\u0623\u0633\u062A\u0631\u0627\u0644\u064A\u0627"},
+  {c:"DE",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAYAgMAAAD16ldTAAAACVBMVEUAAADdAAD/zgDGIigcAAAAFUlEQVQY02NgoBEIhQPqMlfBAVWZANYST7G6bxb2AAAAAElFTkSuQmCC",d:"49",t:"0",en:"Germany",ar:"\u0623\u0644\u0645\u0627\u0646\u064A\u0627"},
+  {c:"FR",img:"data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACgAAAAbBAMAAAD8PtBdAAAAD1BMVEUAJlT////OESbvr7aqtsYrjF9NAAAAGUlEQVQoz2NgAAMWQTAwUgIDhlHBUUG8ggBpKyX5efKDZQAAAABJRU5ErkJggg==",d:"33",t:"0",en:"France",ar:"\u0641\u0631\u0646\u0633\u0627"}
+];
+let cc=COUNTRIES[0];
+const onlyDigits=function(v){ return String(v||"").replace(/[^0-9]/g,""); };
+/* one stored value per person: +<dial><national without the trunk 0> */
+function e164(){
+  let n=onlyDigits(document.getElementById("phone").value);
+  if(cc.t && n.indexOf(cc.t)===0) n=n.slice(cc.t.length);
+  return "+"+cc.d+n;
+}
+function checkPhone(){
+  const raw=document.getElementById("phone").value.trim();
+  let n=onlyDigits(raw);
+  let ok=false, err="";
+  if(cc.c==="EG"){
+    ok=/^0?1[0125][0-9]{8}$/.test(n);
+    err=T[lang].phoneErrEg;
+  }else{
+    if(cc.t && n.indexOf(cc.t)===0) n=n.slice(cc.t.length);
+    ok=n.length>=7 && n.length<=15;
+    err=T[lang].phoneErrGen;
+  }
+  return {ok:ok,err:err,value:e164()};
+}
+function checkName(){
+  const v=document.getElementById("name").value.trim().replace(/\s+/g," ");
+  const parts=v?v.split(" "):[];
+  const letters=v.replace(/[^\p{L}]/gu,"").length;
+  return {ok:parts.length>=2 && letters>=4, value:v, err:T[lang].nameErr};
+}
+function showErr(id,msg){
+  const el=document.getElementById(id);
+  if(!el) return;
+  if(msg){ el.textContent=msg; el.hidden=false; } else { el.hidden=true; el.textContent=""; }
+}
+/* IDENTITY: the normalised phone is the primary key that will match this person to their last confession.
+   Agreed rules for the lookup, comments only: no matching is built yet and there is no database.
+   1. Neither the normalised phone nor the name matches anyone -> new person, create the record.
+   2. The phone matches -> tell the priest whose number it is and open that person's record. If the name on the
+      booking differs from the stored name, say so plainly rather than overwriting it.
+   3. The name matches but the phone is different -> show it as a possible match with the old number next to the
+      new one, so the priest can confirm "this is his new number" himself.
+      Example: Youssef Hany is stored with 012814810 and books with 01203036449.
+   4. The phone matches but the name is different -> flag that the number belongs to someone else and let the
+      priest decide. This case is rare in practice: treat it as a warning only, not something the flow depends on.
+   The point of the lookup, in his words: when a person comes to confess, the priest should see who this is,
+   when they last confessed, and their details in front of him.
+   Never merge, overwrite or create automatically on a partial match; the priest's confirmation settles it.
+   When the database is connected, replace findPerson() with the real lookup by personKey(). */
+function personKey(){ return e164(); }
+function findPerson(key){ return null; /* TODO: phone first, then possible match by name, always confirmed by the priest */ }
+
+const ccBtn=document.getElementById("ccBtn"), ccList=document.getElementById("ccList");
+function paintCC(){
+  document.getElementById("ccFlag").src=cc.img;
+  document.getElementById("ccDial").textContent="+"+cc.d;
+  document.getElementById("phone").placeholder=cc.c==="EG"?"01012345678":"";
+  const h=document.getElementById("t-phoneHint"); if(h) h.textContent=T[lang].phoneHint(cc);
+}
+function renderCCList(){
+  ccList.innerHTML="";
+  COUNTRIES.forEach(function(x){
+    const b=document.createElement("button");
+    b.type="button"; b.className="cc-i"+((x.c===cc.c&&x.d===cc.d)?" on":""); b.setAttribute("role","option");
+    const f=document.createElement("img"); f.className="fl-img"; f.src=x.img; f.alt="";
+    const n=document.createElement("span"); n.className="n"; n.textContent=x[lang];
+    const d=document.createElement("span"); d.className="d"; d.textContent="+"+x.d;
+    b.append(f,n,d);
+    b.onclick=function(){
+      cc=x; paintCC(); renderCCList(); ccList.hidden=true; ccBtn.setAttribute("aria-expanded","false");
+      if(document.getElementById("phone").value) showErr("phoneErr", checkPhone().ok?"":checkPhone().err);
+    };
+    ccList.appendChild(b);
+  });
+}
+ccBtn.onclick=function(){
+  const open=ccList.hidden;
+  ccList.hidden=!open; ccBtn.setAttribute("aria-expanded",String(open));
+  if(open) ccList.scrollTop=0;
+};
+document.addEventListener("click",function(ev){
+  if(ccList.hidden) return;
+  if(ccList.contains(ev.target) || ccBtn.contains(ev.target)) return;
+  ccList.hidden=true; ccBtn.setAttribute("aria-expanded","false");
+});
+document.getElementById("phone").addEventListener("input",function(){
+  const v=this.value.trim();
+  if(/^(\+|00)/.test(v)){
+    const dg=onlyDigits(v.replace(/^\+/,""));
+    let best=null;
+    COUNTRIES.forEach(function(x){ if(dg.indexOf(x.d)===0 && (!best || x.d.length>best.d.length)) best=x; });
+    if(best){ cc=best; this.value=dg.slice(best.d.length); paintCC(); renderCCList(); }
+  }
+  showErr("phoneErr","");
+});
+document.getElementById("name").addEventListener("input",function(){ showErr("nameErr",""); });
+
+/* ---------- confirmation is its own step, with its own URL (#confirmed) ---------- */
+const CONFIRM_HASH="#confirmed";
+const BK_KEY="e3traf_last_booking";
+function saveBooking(b){ try{ sessionStorage.setItem(BK_KEY,JSON.stringify(b)); }catch(e){} }
+function lastBooking(){ try{ const s=sessionStorage.getItem(BK_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function onConfirmPage(){ return location.hash===CONFIRM_HASH && !!lastBooking(); }
+function calLabel(){ return T[lang].cal; }
+
+/* The phone's own calendar: a small .ics file built here, in the browser, and handed to the device.
+   Neutral title, no name and no phone; the priest is the only detail in it. */
+function icsStamp(d){
+  const p=n=>String(n).padStart(2,"0");
+  return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"T"+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+"Z";
+}
+function icsEsc(s){
+  return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+}
+function icsFold(line){
+  const enc=new TextEncoder(); const out=[]; let cur="";
+  for(const ch of line){
+    if(enc.encode(cur+ch).length>73){ out.push(cur); cur=" "+ch; } else { cur+=ch; }
+  }
+  out.push(cur);
+  return out.join("\r\n");
+}
+function buildIcs(start,end,uid){
+  const lines=[
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//E3traf Booking//Confession//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:"+uid,
+    "DTSTAMP:"+icsStamp(new Date()),
+    "DTSTART:"+icsStamp(start),
+    "DTEND:"+icsStamp(end),
+    "SUMMARY:"+icsEsc("Confession - 30 min"),
+    "DESCRIPTION:"+icsEsc("30 minutes with "+PRIEST.name[lang]+"."),
+    "STATUS:CONFIRMED",
+    "TRANSP:OPAQUE",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function downloadIcs(start,end,bk){
+  const uid=bk.uid||("conf-"+icsStamp(start).replace(/Z$/,"")+"@e3traf-booking");
+  const blob=new Blob([buildIcs(start,end,uid)],{type:"text/calendar;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="confession-"+key(start)+".ics"; a.rel="noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },30000);
+}
+function paintConfirm(bk){
+  if(!bk) return;
+  const t=T[lang];
+  const start=new Date(bk.start), end=new Date(start.getTime()+30*60000);
+  const sum=document.getElementById("sum"); sum.innerHTML="";
+  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]],[t.mob,bk.phone]].forEach(pair=>{
+    const row=document.createElement("div"); const a=document.createElement("span"); a.textContent=pair[0];
+    const b=document.createElement("span"); b.textContent=pair[1]; row.append(a,b); sum.appendChild(row);
+    if(pair[0]===t.mob) b.dir="ltr";   /* the + stays on the left of the number in Arabic too */
+  });
+  document.getElementById("calBtn").textContent=calLabel();
+}
+function renderRoute(){
+  const on=onConfirmPage();
+  document.getElementById("viewDone").hidden=!on;
+  document.querySelector(".lead").hidden=on;
+  document.getElementById("viewDays").hidden=on;
+  document.getElementById("form").hidden=on || !selectedStart;
+  if(on) paintConfirm(lastBooking());
+}
+window.addEventListener("hashchange",function(){ renderRoute(); window.scrollTo({top:0}); });
+document.getElementById("calBtn").addEventListener("click",function(ev){
+  ev.preventDefault();
+  const bk=lastBooking(); if(!bk) return;
+  const start=new Date(bk.start);
+  downloadIcs(start,new Date(start.getTime()+30*60000),bk);
+});
+
+document.getElementById("form").onsubmit=(e)=>{
+  e.preventDefault();
+  const t=T[lang];
+  const nm=checkName(), ph=checkPhone();
+  showErr("nameErr", nm.ok?"":nm.err);
+  showErr("phoneErr", ph.ok?"":ph.err);
+  if(!nm.ok || !ph.ok){ (nm.ok?document.getElementById("phone"):document.getElementById("name")).focus(); return; }
+  const booking={name:nm.value, phone:ph.value, personKey:personKey(), priest:PRIEST.id, start:document.getElementById("form").dataset.start};
+  const prior=findPerson(booking.personKey); /* stays null until the database is on */
+  booking.uid="conf-"+icsStamp(new Date(booking.start)).replace(/Z$/,"")+"-"+Math.random().toString(36).slice(2,8)+"@e3traf-booking";
+  saveBooking(booking);
+  location.hash=CONFIRM_HASH;   /* the confirmation has its own URL, not a block on this page */
+  renderRoute();
+  window.scrollTo({top:0});
+};
+let weekKey=key(weekWindow().start);
+setInterval(function(){
+  const wk=weekWindow();
+  if(key(wk.start)===weekKey) return;
+  weekKey=key(wk.start);
+  if(openDay || !document.getElementById("form").hidden || onConfirmPage()) return;
+  calMonth=null; paint();
+},60000);
+if(location.hash===CONFIRM_HASH && !lastBooking()){
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){ location.hash=""; }
+}
+paint();
+renderRoute();
+</script>
+</body>
+</html>
