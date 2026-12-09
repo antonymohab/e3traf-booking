@@ -73,6 +73,7 @@
   .btn:hover{filter:brightness(1.06)}
   .note{font-size:12.5px;color:var(--muted);margin:12px 0 0}
   .done{text-align:center}
+  #viewDone{max-width:520px;margin:0 auto}
   .tick{width:56px;height:56px;border-radius:50%;background:#e8f2ea;color:var(--ok);display:grid;place-items:center;margin:0 auto 12px;font-size:28px}
   .summary{background:#fbf7f0;border:1px dashed var(--line);border-radius:12px;padding:14px;margin:14px 0 16px;text-align:start}
   .summary div{display:flex;justify-content:space-between;gap:12px;font-size:14.5px;padding:5px 0}
@@ -138,13 +139,15 @@
     <p class="note" id="t-priv">Your name and number are only seen by the abouna.</p>
   </form>
 
-  <div class="panel done" id="done" hidden>
-    <div class="tick">✓</div>
-    <h3 id="t-doneTitle">Your confession is booked</h3>
-    <div class="summary" id="sum"></div>
-    <a class="btn" id="calBtn" target="_blank" rel="noopener" href="#">Add to my Google Calendar</a>
-    <p class="note" id="t-wa">We will send you the details on WhatsApp from 01281480010.</p>
-  </div>
+  <section id="viewDone" hidden>
+    <div class="panel done" id="done">
+      <div class="tick">✓</div>
+      <h3 id="t-doneTitle">Your confession is booked</h3>
+      <div class="summary" id="sum"></div>
+      <a class="btn" id="calBtn" rel="noopener" href="#">Add to my phone calendar</a>
+      <p class="note" id="t-wa">We will send you the details on WhatsApp from 01281480010.</p>
+    </div>
+  </section>
 
 </div>
 <script>
@@ -253,8 +256,8 @@ const PRIEST = (function(){
 })();
 const ABOUNA = PRIEST.name;
 const T = {
-  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my Google Calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف للتقويم",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to my phone calendar",wa:function(ph){return "We will send you the details on WhatsApp from "+ph+".";},foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف لتقويم الموبايل",wa:function(ph){return "هنبعتلك التفاصيل على واتساب من "+ph+".";},foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
 };
 function detectLang(){
   const q=new URLSearchParams(location.search).get("lang");
@@ -267,6 +270,7 @@ function detectLang(){
 }
 let lang = detectLang();
 let openDay = null;
+let selectedStart = null;
 let calMonth = null;
 
 const RULES = PRIEST.rules;
@@ -338,7 +342,8 @@ function paint(){
   set("backBtn",t.allDays); set("t-takenNote",t.takenNote); set("t-formTitle",t.formTitle);
   set("t-lname",t.name); set("t-lphone",t.phone); set("t-confirm",t.confirm);
   set("t-nameHint",t.nameHint); set("t-phoneHint",t.phoneHint(cc)); paintCC(); renderCCList();
-  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",t.cal); set("t-wa",t.wa(PRIEST.phone));
+  set("t-priv",t.priv); set("t-doneTitle",t.doneTitle); set("calBtn",calLabel()); set("t-wa",t.wa(PRIEST.phone));
+  if(!document.getElementById("viewDone").hidden) paintConfirm(lastBooking());
   set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
 
@@ -375,8 +380,8 @@ function showTimes(){
       document.querySelectorAll(".slot").forEach(x=>x.classList.remove("sel"));
       b.classList.add("sel");
       document.getElementById("selWhen").textContent=fmtDay(s.start)+" · "+fmtTime(s.start)+" · "+t.with+" "+ABOUNA[lang];
+      selectedStart=s.start;
       document.getElementById("form").hidden=false;
-      document.getElementById("done").hidden=true;
       document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"});
       document.getElementById("form").dataset.start=s.start.toISOString();
     };
@@ -499,6 +504,89 @@ document.getElementById("phone").addEventListener("input",function(){
 });
 document.getElementById("name").addEventListener("input",function(){ showErr("nameErr",""); });
 
+/* ---------- confirmation is its own step, with its own URL (#confirmed) ---------- */
+const CONFIRM_HASH="#confirmed";
+const BK_KEY="e3traf_last_booking";
+function saveBooking(b){ try{ sessionStorage.setItem(BK_KEY,JSON.stringify(b)); }catch(e){} }
+function lastBooking(){ try{ const s=sessionStorage.getItem(BK_KEY); return s?JSON.parse(s):null; }catch(e){ return null; } }
+function onConfirmPage(){ return location.hash===CONFIRM_HASH && !!lastBooking(); }
+function calLabel(){ return T[lang].cal; }
+
+/* The phone's own calendar: a small .ics file built here, in the browser, and handed to the device.
+   Neutral title, no name and no phone; the priest is the only detail in it. */
+function icsStamp(d){
+  const p=n=>String(n).padStart(2,"0");
+  return d.getUTCFullYear()+p(d.getUTCMonth()+1)+p(d.getUTCDate())+"T"+p(d.getUTCHours())+p(d.getUTCMinutes())+p(d.getUTCSeconds())+"Z";
+}
+function icsEsc(s){
+  return String(s).replace(/\\/g,"\\\\").replace(/;/g,"\\;").replace(/,/g,"\\,").replace(/\r?\n/g,"\\n");
+}
+function icsFold(line){
+  const enc=new TextEncoder(); const out=[]; let cur="";
+  for(const ch of line){
+    if(enc.encode(cur+ch).length>73){ out.push(cur); cur=" "+ch; } else { cur+=ch; }
+  }
+  out.push(cur);
+  return out.join("\r\n");
+}
+function buildIcs(start,end,uid){
+  const lines=[
+    "BEGIN:VCALENDAR",
+    "VERSION:2.0",
+    "PRODID:-//E3traf Booking//Confession//EN",
+    "CALSCALE:GREGORIAN",
+    "METHOD:PUBLISH",
+    "BEGIN:VEVENT",
+    "UID:"+uid,
+    "DTSTAMP:"+icsStamp(new Date()),
+    "DTSTART:"+icsStamp(start),
+    "DTEND:"+icsStamp(end),
+    "SUMMARY:"+icsEsc("Confession - 30 min"),
+    "DESCRIPTION:"+icsEsc("30 minutes with "+PRIEST.name[lang]+"."),
+    "STATUS:CONFIRMED",
+    "TRANSP:OPAQUE",
+    "END:VEVENT",
+    "END:VCALENDAR"
+  ];
+  return lines.map(icsFold).join("\r\n")+"\r\n";
+}
+function downloadIcs(start,end,bk){
+  const uid=bk.uid||("conf-"+icsStamp(start).replace(/Z$/,"")+"@e3traf-booking");
+  const blob=new Blob([buildIcs(start,end,uid)],{type:"text/calendar;charset=utf-8"});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement("a");
+  a.href=url; a.download="confession-"+key(start)+".ics"; a.rel="noopener";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(url); },30000);
+}
+function paintConfirm(bk){
+  if(!bk) return;
+  const t=T[lang];
+  const start=new Date(bk.start), end=new Date(start.getTime()+30*60000);
+  const sum=document.getElementById("sum"); sum.innerHTML="";
+  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]],[t.mob,bk.phone]].forEach(pair=>{
+    const row=document.createElement("div"); const a=document.createElement("span"); a.textContent=pair[0];
+    const b=document.createElement("span"); b.textContent=pair[1]; row.append(a,b); sum.appendChild(row);
+    if(pair[0]===t.mob) b.dir="ltr";   /* the + stays on the left of the number in Arabic too */
+  });
+  document.getElementById("calBtn").textContent=calLabel();
+}
+function renderRoute(){
+  const on=onConfirmPage();
+  document.getElementById("viewDone").hidden=!on;
+  document.querySelector(".lead").hidden=on;
+  document.getElementById("viewDays").hidden=on;
+  document.getElementById("form").hidden=on || !selectedStart;
+  if(on) paintConfirm(lastBooking());
+}
+window.addEventListener("hashchange",function(){ renderRoute(); window.scrollTo({top:0}); });
+document.getElementById("calBtn").addEventListener("click",function(ev){
+  ev.preventDefault();
+  const bk=lastBooking(); if(!bk) return;
+  const start=new Date(bk.start);
+  downloadIcs(start,new Date(start.getTime()+30*60000),bk);
+});
+
 document.getElementById("form").onsubmit=(e)=>{
   e.preventDefault();
   const t=T[lang];
@@ -508,28 +596,25 @@ document.getElementById("form").onsubmit=(e)=>{
   if(!nm.ok || !ph.ok){ (nm.ok?document.getElementById("phone"):document.getElementById("name")).focus(); return; }
   const booking={name:nm.value, phone:ph.value, personKey:personKey(), priest:PRIEST.id, start:document.getElementById("form").dataset.start};
   const prior=findPerson(booking.personKey); /* stays null until the database is on */
-  const start=new Date(booking.start);
-  const end=new Date(start.getTime()+30*60000);
-  document.getElementById("form").hidden=true;
-  const done=document.getElementById("done"); done.hidden=false;
-  const sum=document.getElementById("sum"); sum.innerHTML="";
-  [[t.day,fmtDay(start)],[t.time,fmtTime(start)+" – "+fmtTime(end)],[t.with,ABOUNA[lang]],[t.mob,booking.phone]].forEach(pair=>{
-    const row=document.createElement("div"); const a=document.createElement("span"); a.textContent=pair[0];
-    const b=document.createElement("span"); b.textContent=pair[1]; row.append(a,b); sum.appendChild(row);
-  });
-  const url="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Confession - 30 min")+"&dates="+iso(start)+"/"+iso(end)+"&details="+encodeURIComponent("30 minutes.")+"&ctz=Africa/Cairo";
-  document.getElementById("calBtn").href=url;
-  done.scrollIntoView({behavior:"smooth",block:"center"});
+  booking.uid="conf-"+icsStamp(new Date(booking.start)).replace(/Z$/,"")+"-"+Math.random().toString(36).slice(2,8)+"@e3traf-booking";
+  saveBooking(booking);
+  location.hash=CONFIRM_HASH;   /* the confirmation has its own URL, not a block on this page */
+  renderRoute();
+  window.scrollTo({top:0});
 };
 let weekKey=key(weekWindow().start);
 setInterval(function(){
   const wk=weekWindow();
   if(key(wk.start)===weekKey) return;
   weekKey=key(wk.start);
-  if(openDay || !document.getElementById("form").hidden || !document.getElementById("done").hidden) return;
+  if(openDay || !document.getElementById("form").hidden || onConfirmPage()) return;
   calMonth=null; paint();
 },60000);
+if(location.hash===CONFIRM_HASH && !lastBooking()){
+  try{ history.replaceState(null,"",location.pathname+location.search); }catch(e){ location.hash=""; }
+}
 paint();
+renderRoute();
 </script>
 </body>
 </html>
