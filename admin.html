@@ -313,6 +313,12 @@
   .tfield input[type=time]{width:100%;min-width:0;max-width:100%;border:0;background:transparent;border-radius:0;padding:0;font-size:19px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
   .tfield input[type=time]:focus{outline:none;border:0;box-shadow:none}
   .tsep{align-self:stretch;background:var(--line);width:1px}
+  .clash{margin-top:12px;padding:12px 13px;border-radius:12px;border:1px solid #eec9c9;background:#fdf2f2;color:#6d1a25;font-size:13px;line-height:1.5}
+  .clash b{display:block;font-size:13.5px;margin:0 0 7px}
+  .clash ul{margin:0 0 8px;padding-inline-start:18px}
+  .clash li{margin:0 0 3px;font-variant-numeric:tabular-nums}
+  .clash li span{color:#8a4a4a;font-weight:600}
+  .clash p{margin:0;color:#8a4a4a;font-size:12.5px}
   .newslots .btn.wide{margin-top:12px}
   #paneSlots .note{display:flex;gap:6px;align-items:flex-start;margin:14px 0 0;font-size:11px;line-height:1.45;color:#a8998a}
   #paneSlots .note:before{content:"\24D8";flex:0 0 auto;font-size:11.5px;line-height:1.45;opacity:.8}
@@ -428,6 +434,7 @@
               <div class="tfield"><label id="t-to" for="to">To</label><input id="to" type="time" value="20:00"></div>
             </div>
             <button class="btn wide" id="gen" type="button">Create slots</button>
+            <div class="clash" id="slotClash" role="status" aria-live="polite" hidden></div>
           </div>
           <p class="note" id="calDemoNote"></p>
         </div>
@@ -635,6 +642,9 @@
    + '.mcal-day.sel{background:#1e3a8a;color:#fff;border-color:#1e3a8a}'
    + '.mcal-day.busy:after{content:"";position:absolute;bottom:5px;left:50%;transform:translateX(-50%);width:5px;height:5px;border-radius:50%;background:#d9812e}'
    + '.mcal-day.sel.busy:after{background:#fcd34d}'
+   + '.mcal-day .cnt{position:absolute;top:1px;inset-inline-end:1px;min-width:14px;height:14px;padding:0 3px;border-radius:7px;background:#7c1f2c;color:#fff;font-size:9px;font-weight:800;line-height:14px;text-align:center;font-variant-numeric:tabular-nums;box-shadow:0 0 0 1.5px #fff}'
+   + '.mcal-day.sel .cnt{background:#fff;color:#1e3a8a;box-shadow:0 0 0 1.5px #1e3a8a}'
+   + '.mcal-day.mute .cnt{display:none}'
    + '.mcal-day:disabled{opacity:1}';
   function ensureCss(){
     if(document.getElementById('mcal-css')) return;
@@ -677,6 +687,7 @@
       else { dnum=i-startPad+1; }
       var dd=new Date(curY,curM,dnum);
       var key=isoOf(dd.getFullYear(),dd.getMonth(),dd.getDate());
+      b.dataset.day=key;
       b.textContent = new Intl.NumberFormat(loc).format(dnum);
       if(mute) b.classList.add('mute');
       var isOpen = !!(st.open && st.open[key]);
@@ -684,6 +695,8 @@
       if(st.allowAll && !mute) b.classList.add('all');
       if(st.selected === key) b.classList.add('sel');
       if(st.busy && st.busy[key] && !mute) b.classList.add('busy');
+      var cn = (st.counts && st.counts[key]) || 0;
+      if(cn>0 && !mute){ var cb=document.createElement('span'); cb.className='cnt'; cb.textContent=new Intl.NumberFormat(loc).format(cn); b.appendChild(cb); }
       if(key===todayISO) b.setAttribute('aria-current','date');
       var clickable = !mute && (isOpen || st.allowAll);
       b.disabled = !clickable;
@@ -704,6 +717,10 @@ const T = {
 /* One entry per priest. Demo shape: the dashboard reads the priest from the link (?p=),
    and every record below carries that id, so nothing is shared between priests.
    Real accounts replace this later. */
+T.en.clashH="Can't create these slots";
+T.en.clashP="Nothing was created. Pick a range that leaves these times out.";
+T.ar.clashH="مش هينفع أعمل المواعيد دي";
+T.ar.clashP="مفيش حاجة اتعملت. اختار مدى بعيد عن المواعيد دي.";
 const PRIESTS=[
   {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتير فؤاد"}, phone:"01281480010",
    rules:[{d:0,from:[17,0],to:[20,0]},{d:2,from:[17,0],to:[20,0]},{d:5,from:[17,0],to:[20,0]}]},
@@ -1015,19 +1032,21 @@ async function gcalFetchAll(){
 }
 function renderSlotsPane(){
   const t=T[lang];
+  hideClash();
   const calEl=document.getElementById("calSlots"); if(!calEl) return;
   const base=(function(){ const d=new Date(); return d; })();
   if(!adminMonth) adminMonth=new Date(base.getFullYear(),base.getMonth(),1);
-  const open={}, busy={};
+  const open={}, busy={}, counts={};
   for(let i=1;i<=31;i++){
     const d=new Date(adminMonth.getFullYear(),adminMonth.getMonth(),i);
     if(d.getMonth()!==adminMonth.getMonth()) continue;
     const k=isoKey(d);
     if(openSlotsFor(k).length) open[k]=true;
     if((GCAL.token && GCAL.busy[k]) || (!GCAL.token && calEventsFor(k).length)) busy[k]=true;
+    const nb=bookingsOn(k).length; if(nb) counts[k]=nb;
   }
   MonthCal.render(calEl,{
-    month:adminMonth, selected:adminDay, open:open, busy:busy, allowAll:true, lang:lang,
+    month:adminMonth, selected:adminDay, open:open, busy:busy, counts:counts, allowAll:true, lang:lang,
     onMonth:function(delta){ adminMonth=new Date(adminMonth.getFullYear(),adminMonth.getMonth()+delta,1); renderSlotsPane(); },
     onPick:function(k){ adminDay=k; renderSlotsPane(); }
   });
@@ -1063,7 +1082,7 @@ function renderSlotsPane(){
   });
   const tl=document.getElementById("openSlots"); tl.innerHTML="";
   const items=[];
-  const todayBooks=bookings.filter(function(b){ return adminDay===todayISO(); });
+  const todayBooks=bookingsOn(adminDay);
   const taken=todayBooks.map(function(b){ return b.at; });
   openSlotsFor(adminDay).forEach(function(f){ if(taken.indexOf(f)<0) items.push({t:f,end:addMin(f,30),kind:"free"}); });
   todayBooks.forEach(function(b){ items.push({t:b.at,end:b.end,kind:"booked",name:b.name}); });
@@ -1071,15 +1090,15 @@ function renderSlotsPane(){
   if(!items.length){ const p=document.createElement("p"); p.className="empty"; p.textContent=t.noOpen; tl.appendChild(p); }
   items.forEach(function(it){ tl.appendChild(slotRow(it)); });
   const fi=document.getElementById("from"), ti=document.getElementById("to");
-  if(fi) fi.oninput=updateCounts;
-  if(ti) ti.oninput=updateCounts;
+  if(fi) fi.oninput=function(){ hideClash(); updateCounts(); };
+  if(ti) ti.oninput=function(){ hideClash(); updateCounts(); };
   updateCounts();
 }
 /* how many bookings the day holds, and how many slots the From-To range will create */
 function updateCounts(){
   const t=T[lang];
   const dc=document.getElementById("dayCount");
-  if(dc) dc.textContent=t.bkCount(bookings.filter(function(b){ return adminDay===todayISO(); }).length);
+  if(dc) dc.textContent=t.bkCount(bookingsOn(adminDay).length);
   const sc=document.getElementById("slotCount");
   if(sc){
     const fi=document.getElementById("from"), ti=document.getElementById("to");
@@ -1951,20 +1970,60 @@ function showTab(id){
   });
 }
 Object.keys(TABS).forEach(id=>{ document.getElementById(id).onclick=()=>showTab(id); });
+function toMinOf(v){ const p=v.split(":"); return (+p[0])*60+(+p[1]); }
+function slotsInRange(f,to){
+  const out=[];
+  for(let m=toMinOf(f); m+30<=toMinOf(to); m+=30){
+    const hh=String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
+    out.push(hh+":"+mm);
+  }
+  return out;
+}
+/* a slot clashes when its half hour overlaps a booking already on that day */
+function clashFor(day, slots){
+  const out=[];
+  slots.forEach(function(s){
+    const s0=toMinOf(s), s1=s0+30;
+    const b=bookingsOn(day).filter(function(x){
+      const b0=toMinOf(x.at), b1=toMinOf(x.end||addMin(x.at,30));
+      return s0<b1 && b0<s1;
+    })[0];
+    if(b) out.push({t:s,end:addMin(s,30),name:b.name});
+  });
+  return out;
+}
+function showClash(list){
+  const el=document.getElementById("slotClash");
+  el.innerHTML="";
+  const h=document.createElement("b"); h.textContent=T[lang].clashH;
+  const ul=document.createElement("ul");
+  list.forEach(function(c){
+    const li=document.createElement("li");
+    li.appendChild(document.createTextNode(fmtRange(c.t,c.end)+" \u00b7 "));
+    const sp=document.createElement("span"); sp.textContent=c.name; li.appendChild(sp);
+    ul.appendChild(li);
+  });
+  const p=document.createElement("p"); p.textContent=T[lang].clashP;
+  el.append(h,ul,p);
+  el.hidden=false;
+}
+function hideClash(){ const el=document.getElementById("slotClash"); if(el) el.hidden=true; }
 document.getElementById("gen").onclick=function(){
   if(!adminDay){ return; }
-  const box=document.getElementById("openSlots");
-  if(box.querySelector(".empty")) box.innerHTML="";
   const f=document.getElementById("from").value||"17:00";
   const to=document.getElementById("to").value||"20:00";
-  const toMin=function(v){ const p=v.split(":"); return (+p[0])*60+(+p[1]); };
-  for(let m=toMin(f); m+30<=toMin(to); m+=30){
-    const hh=String(Math.floor(m/60)).padStart(2,"0"), mm=String(m%60).padStart(2,"0");
-    const row=slotRow({t:hh+":"+mm,end:addMin(hh+":"+mm,30),kind:"free"});
+  const slots=slotsInRange(f,to);
+  const clash=clashFor(adminDay, slots);
+  if(clash.length){ showClash(clash); return; }
+  hideClash();
+  const box=document.getElementById("openSlots");
+  if(box.querySelector(".empty")) box.innerHTML="";
+  slots.forEach(function(s){
+    const row=slotRow({t:s,end:addMin(s,30),kind:"free"});
     const x=document.createElement("button"); x.type="button"; x.className="tl-x"; x.textContent="\u00d7";
     x.onclick=function(){ row.remove(); };
     row.appendChild(x); box.appendChild(row);
-  }
+  });
 };
 document.getElementById("kidsSearch").oninput=renderKids;
 document.getElementById("lateSearch").oninput=renderLate;
