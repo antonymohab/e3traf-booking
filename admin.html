@@ -318,6 +318,7 @@
   .clash ul{margin:0 0 8px;padding-inline-start:18px}
   .clash li{margin:0 0 3px;font-variant-numeric:tabular-nums}
   .clash li span{color:#8a4a4a;font-weight:600}
+  .clash li .src{font-weight:400;opacity:.78}
   .clash p{margin:0;color:#8a4a4a;font-size:12.5px}
   .newslots .btn.wide{margin-top:12px}
   #paneSlots .note{display:flex;gap:6px;align-items:flex-start;margin:14px 0 0;font-size:11px;line-height:1.45;color:#a8998a}
@@ -719,8 +720,10 @@ const T = {
    Real accounts replace this later. */
 T.en.clashH="Can't create these slots";
 T.en.clashP="Nothing was created. Pick a range that leaves these times out.";
+T.en.clashCal="on your calendar";
 T.ar.clashH="مش هينفع أعمل المواعيد دي";
 T.ar.clashP="مفيش حاجة اتعملت. اختار مدى بعيد عن المواعيد دي.";
+T.ar.clashCal="في تقويمك";
 const PRIESTS=[
   {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتير فؤاد"}, phone:"01281480010",
    rules:[{d:0,from:[17,0],to:[20,0]},{d:2,from:[17,0],to:[20,0]},{d:5,from:[17,0],to:[20,0]}]},
@@ -1979,16 +1982,24 @@ function slotsInRange(f,to){
   }
   return out;
 }
-/* a slot clashes when its half hour overlaps a booking already on that day */
+/* A slot clashes when its half hour overlaps a booking already on that day,
+   or an event on his own calendar that day. An all-day event has no hours,
+   so it is listed but never blocks a time. */
 function clashFor(day, slots){
   const out=[];
+  const evs=calEventsFor(day).filter(function(e){ return !e.allDay && e.from && e.to; });
   slots.forEach(function(s){
     const s0=toMinOf(s), s1=s0+30;
     const b=bookingsOn(day).filter(function(x){
       const b0=toMinOf(x.at), b1=toMinOf(x.end||addMin(x.at,30));
       return s0<b1 && b0<s1;
     })[0];
-    if(b) out.push({t:s,end:addMin(s,30),name:b.name});
+    if(b){ out.push({t:s,end:addMin(s,30),name:b.name}); return; }
+    const ev=evs.filter(function(e){
+      const e0=toMinOf(e.from), e1=toMinOf(e.to);
+      return s0<e1 && e0<s1;
+    })[0];
+    if(ev) out.push({t:s,end:addMin(s,30),name:ev.name,cal:true});
   });
   return out;
 }
@@ -2001,6 +2012,7 @@ function showClash(list){
     const li=document.createElement("li");
     li.appendChild(document.createTextNode(fmtRange(c.t,c.end)+" \u00b7 "));
     const sp=document.createElement("span"); sp.textContent=c.name; li.appendChild(sp);
+    if(c.cal){ const src=document.createElement("span"); src.className="src"; src.textContent=" ("+T[lang].clashCal+")"; li.appendChild(src); }
     ul.appendChild(li);
   });
   const p=document.createElement("p"); p.textContent=T[lang].clashP;
