@@ -294,6 +294,11 @@
   .evrow{display:flex;align-items:baseline;gap:10px;padding:8px 11px;border:1px solid #e6dccd;background:#f7f3ec;border-radius:10px;font-size:12.5px;color:#5c5145}
   .evrow .evt{flex:0 0 auto;font-weight:800;font-variant-numeric:tabular-nums}
   .evrow .evn{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .daystate{margin-top:16px;padding:12px 14px;border:1px solid #e6dccd;background:#f7f3ec;border-radius:12px}
+  .daystate .dsq{margin:0 0 9px;font-size:12.5px;line-height:1.45;color:#5c5145}
+  .daystate .seg{display:flex;gap:8px}
+  .daystate .segbtn{flex:1 1 0;padding:9px 10px;border:1px solid #e0d6c6;background:#fff;border-radius:10px;font-family:inherit;font-size:13px;font-weight:800;color:#5c5145;cursor:pointer}
+  .daystate .segbtn.on{background:var(--accent);border-color:var(--accent);color:#fff}
   .tl{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#fff}
   .tl-row{display:flex;align-items:center;gap:10px;padding:11px 13px;font-size:13.5px;font-variant-numeric:tabular-nums;border-top:1px solid var(--line)}
   .tl-row:first-child{border-top:0}
@@ -422,6 +427,13 @@
           <div class="bsec">
             <p class="grouplab" id="t-calLab">His calendar that day</p>
             <div class="evlist" id="calEvents"></div>
+          </div>
+          <div class="daystate" id="dayState" hidden>
+            <p class="dsq" id="dayQ"></p>
+            <div class="seg" role="group" aria-labelledby="dayQ">
+              <button class="segbtn" id="dsOpen" type="button" aria-pressed="false"></button>
+              <button class="segbtn" id="dsShut" type="button" aria-pressed="false"></button>
+            </div>
           </div>
           <div class="bsec">
             <div class="sechead"><span class="grouplab" id="t-dayLab">The day's slots</span><span class="cnt2" id="dayCount"></span></div>
@@ -721,9 +733,23 @@ const T = {
 T.en.clashH="Can't create these slots";
 T.en.clashP="Nothing was created. Pick a range that leaves these times out.";
 T.en.clashCal="on your calendar";
+T.en.clashDayP="Nothing was created. This day is closed.";
+T.en.dayClosed="Day closed";
+T.en.allDay="All day";
+T.en.dayQ=function(n){return "This day has "+n+" all day. Will you take confessions that day?";};
+T.en.dayOpen="Open";
+T.en.dayShut="Closed";
+T.en.clashCalDay="all day, on your calendar";
 T.ar.clashH="مش هينفع أعمل المواعيد دي";
 T.ar.clashP="مفيش حاجة اتعملت. اختار مدى بعيد عن المواعيد دي.";
 T.ar.clashCal="في تقويمك";
+T.ar.clashDayP="مفيش حاجة اتعملت. اليوم ده مقفول.";
+T.ar.dayClosed="اليوم مقفول";
+T.ar.allDay="طول اليوم";
+T.ar.dayQ=function(n){return "اليوم ده فيه "+n+" طول اليوم. هتاخد اعترافات اليوم ده؟";};
+T.ar.dayOpen="مفتوح";
+T.ar.dayShut="مقفول";
+T.ar.clashCalDay="طول اليوم، في تقويمك";
 const PRIESTS=[
   {id:"maksimos", name:{en:"Fr. Filopater Fouad", ar:"أبونا فيلوباتير فؤاد"}, phone:"01281480010",
    rules:[{d:0,from:[17,0],to:[20,0]},{d:2,from:[17,0],to:[20,0]},{d:5,from:[17,0],to:[20,0]}]},
@@ -957,6 +983,30 @@ function calEventsFor(k){
     return {from:e.from,to:e.to,name:(lang==="ar"?e.ar:e.en)};
   });
 }
+/* An all-day event has no hours, so it closes the whole day instead of blocking a time. */
+function allDayEventsFor(k){
+  return calEventsFor(k).filter(function(e){ return e.allDay || !e.from; });
+}
+/* A day that carries an all-day event is his call: he opens it or closes it.
+   The choice is kept per date. DAY_STATE_DEFAULT is the one line to flip if he
+   wants those days to start open instead of closed. */
+const DAY_STATE_DEFAULT="closed";
+const DAYSTATE=(function(){ try{ return JSON.parse(localStorage.getItem("e3traf_daystate"+NS)||"{}")||{}; }catch(e){ return {}; } })();
+function saveDayState(){ try{ localStorage.setItem("e3traf_daystate"+NS, JSON.stringify(DAYSTATE)); }catch(e){} }
+function dayStateOf(k){
+  if(!k) return "open";
+  const v=DAYSTATE[k];
+  return (v==="open"||v==="closed") ? v : DAY_STATE_DEFAULT;
+}
+/* a day only counts as closed while it still carries an all-day event */
+function dayIsClosed(k){
+  return !!k && allDayEventsFor(k).length>0 && dayStateOf(k)==="closed";
+}
+function setDayState(k,v){
+  if(!k) return;
+  DAYSTATE[k]=v; saveDayState();
+  hideClash(); renderSlotsPane();
+}
 function openSlotsFor(k){
   const wd=wdOfKey(k);
   const rule=(PRIEST.rules||[]).filter(function(x){ return x.d===wd; })[0];
@@ -1023,7 +1073,20 @@ async function gcalFetchAll(){
         const day=startISO.slice(0,10);
         const allDay=!!st.date;
         const hhmm=function(iso){ const d=new Date(iso); const p=function(n){return String(n).padStart(2,"0");}; return p(d.getHours())+":"+p(d.getMinutes()); };
-        (byDay[day]=byDay[day]||[]).push({name:ev.summary||"(no title)", from: allDay?null:hhmm(startISO), to: allDay?null:hhmm(endISO), allDay:allDay});
+        const nm=ev.summary||"(no title)";
+        if(allDay){
+          /* an all-day event closes every day it covers; Google's all-day end date is exclusive */
+          const nextDay=function(k){ const d=new Date(k+"T12:00:00Z"); d.setUTCDate(d.getUTCDate()+1); return d.toISOString().slice(0,10); };
+          let cur=day, stop=(en.date||startISO).slice(0,10);
+          if(!(stop>cur)) stop=nextDay(cur);
+          for(let guard=0; cur<stop && guard<366; guard++){
+            (byDay[cur]=byDay[cur]||[]).push({name:nm, from:null, to:null, allDay:true});
+            busy[cur]=true;
+            cur=nextDay(cur);
+          }
+          return;
+        }
+        (byDay[day]=byDay[day]||[]).push({name:nm, from:hhmm(startISO), to:hhmm(endISO), allDay:false});
         busy[day]=true;
       });
     }
@@ -1079,10 +1142,27 @@ function renderSlotsPane(){
   evs.forEach(function(e){
     const row=document.createElement("div"); row.className="evrow";
     const tm=document.createElement("span"); tm.className="evt";
-    tm.textContent=(e.allDay||!e.from)?"":fmt(e.from)+" \u2013 "+fmt(e.to);
+    tm.textContent=(e.allDay||!e.from)?t.allDay:fmt(e.from)+" \u2013 "+fmt(e.to);
     const nm=document.createElement("span"); nm.className="evn"; nm.textContent=e.name;
     row.append(tm,nm); evBox.appendChild(row);
   });
+  const dsBox=document.getElementById("dayState");
+  if(dsBox){
+    const allDay=allDayEventsFor(adminDay);
+    if(allDay.length){
+      dsBox.hidden=false;
+      const ad=allDay.map(function(e){ return e.name; }).join(", ");
+      setL("dayQ", t.dayQ(ad));
+      const st=dayStateOf(adminDay);
+      const bO=document.getElementById("dsOpen"), bS=document.getElementById("dsShut");
+      bO.textContent=t.dayOpen; bS.textContent=t.dayShut;
+      bO.classList.toggle("on", st==="open"); bS.classList.toggle("on", st==="closed");
+      bO.setAttribute("aria-pressed", st==="open"?"true":"false");
+      bS.setAttribute("aria-pressed", st==="closed"?"true":"false");
+      bO.onclick=function(){ setDayState(adminDay,"open"); };
+      bS.onclick=function(){ setDayState(adminDay,"closed"); };
+    } else { dsBox.hidden=true; }
+  }
   const tl=document.getElementById("openSlots"); tl.innerHTML="";
   const items=[];
   const todayBooks=bookingsOn(adminDay);
@@ -1104,6 +1184,7 @@ function updateCounts(){
   if(dc) dc.textContent=t.bkCount(bookingsOn(adminDay).length);
   const sc=document.getElementById("slotCount");
   if(sc){
+    if(dayIsClosed(adminDay)){ sc.textContent=t.dayClosed; return; }
     const fi=document.getElementById("from"), ti=document.getElementById("to");
     const toMin=function(v){ const p=v.split(":"); return (+p[0])*60+(+p[1]); };
     const a=toMin((fi&&fi.value)||"17:00"), b=toMin((ti&&ti.value)||"20:00");
@@ -2019,11 +2100,29 @@ function showClash(list){
   el.append(h,ul,p);
   el.hidden=false;
 }
+/* an all-day event closes the day, so the panel names the event and says nothing was created */
+function showDayClosed(events){
+  const el=document.getElementById("slotClash");
+  el.innerHTML="";
+  const h=document.createElement("b"); h.textContent=T[lang].clashH;
+  const ul=document.createElement("ul");
+  events.forEach(function(e){
+    const li=document.createElement("li");
+    li.appendChild(document.createTextNode(e.name+" "));
+    const src=document.createElement("span"); src.className="src"; src.textContent="("+T[lang].clashCalDay+")";
+    li.appendChild(src);
+    ul.appendChild(li);
+  });
+  const p=document.createElement("p"); p.textContent=T[lang].clashDayP;
+  el.append(h,ul,p);
+  el.hidden=false;
+}
 function hideClash(){ const el=document.getElementById("slotClash"); if(el) el.hidden=true; }
 document.getElementById("gen").onclick=function(){
   if(!adminDay){ return; }
   const f=document.getElementById("from").value||"17:00";
   const to=document.getElementById("to").value||"20:00";
+  if(dayIsClosed(adminDay)){ showDayClosed(allDayEventsFor(adminDay)); return; }
   const slots=slotsInRange(f,to);
   const clash=clashFor(adminDay, slots);
   if(clash.length){ showClash(clash); return; }
