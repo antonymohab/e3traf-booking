@@ -90,6 +90,29 @@
   .hdr-actions{display:flex;gap:8px;align-items:center}
   [hidden]{display:none !important}
   .badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.5px;color:var(--gold);border:1px solid var(--gold);border-radius:999px;padding:3px 9px;margin-bottom:10px}
+  /* ---- who is booking ---- */
+  .idlead{font-size:13.5px;color:#4a3c2e;margin:0 0 14px}
+  .idres{display:flex;flex-direction:column;gap:8px;margin:4px 0 0}
+  .res{display:flex;align-items:center;gap:11px;width:100%;text-align:start;border:1px solid var(--line);background:#fff;border-radius:12px;padding:10px 12px;font:inherit;color:var(--ink);cursor:pointer}
+  .res:hover,.res:focus-visible{border-color:var(--accent);outline:none}
+  .res .rt{display:flex;flex-direction:column;min-width:0}
+  .res .rt b{font-size:14.5px;line-height:1.3}
+  .res .rt small{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums;direction:ltr;text-align:start}
+  .avatar{width:40px;height:40px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:14px;flex:0 0 auto;overflow:hidden;line-height:1}
+  .avatar img{width:100%;height:100%;object-fit:cover;display:block}
+  .idcard{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:#fbf7f0;border-radius:12px;padding:12px;margin:0 0 14px}
+  .idcard .idinfo{flex:1 1 auto;min-width:0}
+  .idcard .idinfo b{display:block;font-size:15.5px;line-height:1.3}
+  .idcard .idinfo small{display:block;font-size:12.5px;color:var(--muted)}
+  .idcard .idinfo small.ph{direction:ltr;text-align:start;font-variant-numeric:tabular-nums}
+  .chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+  .chip{font-size:11px;font-weight:700;border-radius:999px;padding:2px 9px;background:var(--soft);color:var(--accent)}
+  .linkbtn{border:0;background:none;color:var(--accent);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;padding:4px;text-decoration:underline;flex:0 0 auto}
+  .idnone{border:1px dashed var(--line);border-radius:12px;padding:13px 14px;margin:12px 0 0;background:#fbf7f0}
+  .idnone b{display:block;font-size:14.5px;margin-bottom:4px}
+  .idnone p{margin:0 0 10px;font-size:13px;color:#4a3c2e}
+  .idnone .btn{padding:11px;font-size:14px}
+  .idfoot{margin:14px 0 0;text-align:center}
 </style>
 </head>
 <body>
@@ -120,10 +143,37 @@
     </div>
   </section>
 
+  <section class="panel" id="identify" hidden>
+    <span class="badge" id="t-demo2">TEST MEMBER DATA</span>
+    <h3 id="t-whoTitle">Who is booking?</h3>
+    <p class="idlead" id="t-whoLead">Type your name or your mobile number. If you are already in the list, your card will show.</p>
+    <div class="field" style="margin-bottom:0">
+      <label id="t-whoLabel" for="idq">Name or mobile</label>
+      <input id="idq" type="search" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Name or mobile number">
+    </div>
+    <div class="idres" id="idres"></div>
+    <div class="idnone" id="idnone" hidden>
+      <b id="t-newTitle">New here?</b>
+      <p id="t-newBody">The abouna adds new members himself. Contact him and he will add you, then you can book.</p>
+      <a class="btn" id="idContact" href="#">Contact the abouna</a>
+    </div>
+    <p class="idfoot"><button class="linkbtn" type="button" id="idNotListed">I am not on the list</button></p>
+  </section>
+
   <form class="panel" id="form" hidden>
     <span class="badge" id="t-demo">DEMO DATA</span>
     <h3 id="t-formTitle">Your details</h3>
     <p class="when" id="selWhen"></p>
+    <div class="idcard" id="idcard" hidden>
+      <div class="avatar" id="idAv"></div>
+      <div class="idinfo">
+        <b id="idName"></b>
+        <small class="ph" id="idPhone"></small>
+        <small id="idMeta"></small>
+        <div class="chips" id="idServ"></div>
+      </div>
+      <button class="linkbtn" type="button" id="idChange">Change</button>
+    </div>
     <div class="field"><label id="t-lname" for="name">Name</label><input id="name" autocomplete="name" required>
       <p class="hint" id="t-nameHint">First name and family name.</p>
       <p class="err" id="nameErr" hidden></p></div>
@@ -149,6 +199,7 @@
   </section>
 
 </div>
+<script src="members.js"></script>
 <script>
 /* Shared month calendar for the booking page and the abouna dashboard.
    MonthCal.render(root, state) where state = {
@@ -255,8 +306,8 @@ const PRIEST = (function(){
 })();
 const ABOUNA = PRIEST.name;
 const T = {
-  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to My Calendar",foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",lang:"العربية"},
-  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف إلى التقويم",foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",lang:"English"}
+  en:{title:"Confession Booking",sub:"Fr. Filopater Fouad",lead:"Pick a day, then the time that suits you. Each confession is 30 minutes.",pickDay:"Pick a day",pickHint:"Days in blue have open times. Pick one to see the times.",weekNote:function(r){return "Bookings are open for this week only, "+r+". The next week opens on Saturday.";},weekEmpty:"No open times left this week. The next week opens on Saturday.",allDays:"← All days",takenNote:"Grey times are already taken.",taken:"Taken",free:"free",full:"Full",formTitle:"Your details",name:"Name",phone:"Mobile number",nameHint:"First name and family name, so the abouna knows who you are.",nameErr:"Write the family name too. One name is not enough.",phoneHint:function(cc){return cc.c==="EG"?"Egypt: 11 digits starting 010, 011, 012 or 015.":"7 to 15 digits, no spaces needed.";},phoneErrEg:"An Egyptian mobile is 11 digits and starts with 010, 011, 012 or 015.",phoneErrGen:"That number does not look complete. Use 7 to 15 digits.",mob:"Mobile",confirm:"Confirm booking",priv:"Your name and number are only seen by the abouna.",doneTitle:"Your confession is booked",cal:"Add to My Calendar",foot:function(ph){return "Contact "+ph;},admin:"Admin",demo:"DEMO DATA",share:"Share",shareMsg:function(u,who){return "Book a confession with "+who+", 30 minutes: "+u;},day:"Day",time:"Time",with:"With",whoTitle:"Who is booking?",whoLead:"Type your name or your mobile number. If you are already in the list, your card will show.",whoLabel:"Name or mobile",whoPh:"Name or mobile number",notListed:"I am not on the list",newTitle:"New here?",newBody:"The abouna adds new members himself. Contact him and he will add you, then you can book.",contact:function(ph){return "Contact the abouna · "+ph;},change:"Change",testTag:"TEST MEMBER DATA",lang:"العربية"},
+  ar:{title:"حجز الاعتراف",sub:"أبونا فيلوباتير فؤاد",lead:"اختار اليوم، وبعدين الميعاد اللي يناسبك. مدة الاعتراف ٣٠ دقيقة.",pickDay:"اختار اليوم",pickHint:"الأيام اللي لونها أزرق فيها مواعيد متاحة. اضغط على يوم تشوف المواعيد.",weekNote:function(r){return "الحجز مفتوح للأسبوع ده بس، "+r+". الأسبوع اللي بعده يفتح يوم السبت.";},weekEmpty:"مفيش مواعيد متاحة باقية الأسبوع ده. الأسبوع اللي بعده يفتح يوم السبت.",allDays:"كل الأيام →",takenNote:"المواعيد الرمادية محجوزة.",taken:"محجوز",free:"متاح",full:"مكتمل",formTitle:"بياناتك",name:"الاسم",phone:"رقم الموبايل",nameHint:"الاسم الأول واسم العائلة، عشان أبونا يعرف مين انت.",nameErr:"اكتب اسم العائلة كمان. اسم واحد مش كفاية.",phoneHint:function(cc){return cc.c==="EG"?"مصر: ١١ رقم تبدأ بـ 010 أو 011 أو 012 أو 015.":"من ٧ لـ ١٥ رقم، مفيش داعي للمسافات.";},phoneErrEg:"رقم الموبايل المصري ١١ رقم ويبدأ بـ 010 أو 011 أو 012 أو 015.",phoneErrGen:"الرقم شكله مش كامل. اكتب من ٧ لـ ١٥ رقم.",mob:"الموبايل",confirm:"تأكيد الحجز",priv:"اسمك ورقمك مش هيشوفهم غير أبونا.",doneTitle:"تم حجز الاعتراف",cal:"أضف إلى التقويم",foot:function(ph){return "للتواصل "+ph;},admin:"الإدارة",demo:"بيانات تجريبية",share:"شارك",shareMsg:function(u,who){return "احجز اعترافك مع "+who+"، ٣٠ دقيقة: "+u;},day:"اليوم",time:"الساعة",with:"مع",whoTitle:"مين اللي بيحجز؟",whoLead:"اكتب اسمك أو رقم موبايلك. لو انت في القايمة، هتظهر بطاقتك.",whoLabel:"الاسم أو الموبايل",whoPh:"الاسم أو رقم الموبايل",notListed:"مش موجود في القايمة",newTitle:"أول مرة؟",newBody:"أبونا هو اللي بيضيف الأعضاء الجدد. كلّمه وهو يضيفك، وبعدها تقدر تحجز.",contact:function(ph){return "كلّم أبونا · "+ph;},change:"تغيير",testTag:"بيانات أعضاء تجريبية",lang:"English"}
 };
 function detectLang(){
   const q=new URLSearchParams(location.search).get("lang");
@@ -345,6 +396,7 @@ function paint(){
   if(!document.getElementById("viewDone").hidden) paintConfirm(lastBooking());
   set("t-demo",t.demo);
   document.getElementById("langBtn").textContent=t.lang;
+  paintIdentity();
 
   const days=daysMap();
   const open={};
@@ -380,9 +432,9 @@ function showTimes(){
       b.classList.add("sel");
       document.getElementById("selWhen").textContent=fmtDay(s.start)+" · "+fmtTime(s.start)+" · "+t.with+" "+ABOUNA[lang];
       selectedStart=s.start;
-      document.getElementById("form").hidden=false;
-      document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"});
       document.getElementById("form").dataset.start=s.start.toISOString();
+      renderRoute();
+      (member?document.getElementById("form"):document.getElementById("identify")).scrollIntoView({behavior:"smooth",block:"center"});
     };
     grid.appendChild(b);
   });
@@ -454,9 +506,165 @@ function showErr(id,msg){
    The point of the lookup, in his words: when a person comes to confess, the priest should see who this is,
    when they last confessed, and their details in front of him.
    Never merge, overwrite or create automatically on a partial match; the priest's confirmation settles it.
-   When the database is connected, replace findPerson() with the real lookup by personKey(). */
+   When the database is connected, replace findPerson() with the real lookup by personKey().
+   Until then the booking page identifies people with searchMembers() below, over the demo list in members.js. */
 function personKey(){ return e164(); }
 function findPerson(key){ return null; /* TODO: phone first, then possible match by name, always confirmed by the priest */ }
+
+/* ---------- who is booking: find yourself before booking ----------
+   The list is window.E3TRAF_MEMBERS from members.js — TEST DATA until Antony sends the real one.
+   No server call and no database: the lookup runs in this page over that list.
+   Kept from the rules above: the phone is the identity key, a partial name lists everyone it
+   matches and the person picks himself, and nobody is created here — the abouna adds new people. */
+const MEMBERS=(window.E3TRAF_MEMBERS && window.E3TRAF_MEMBERS.list) || [];
+let member=null;   /* the person who found himself, or null */
+
+function normTxt(v){
+  return String(v||"")
+    .replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g,"")
+    .replace(/[أإآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي")
+    .replace(/[٠-٩]/g,function(d){ return String(d.charCodeAt(0)-0x0660); })
+    .replace(/[۰-۹]/g,function(d){ return String(d.charCodeAt(0)-0x06F0); })
+    .toLowerCase().replace(/[^0-9a-z\u0621-\u064A]+/g," ").replace(/\s+/g," ").trim();
+}
+/* one stored number per person: 01012345678 (the +20 and the leading 0 forms both land here) */
+function digitsOf(v){
+  let d=String(v||"").replace(/[^0-9]/g,"");
+  if(d.length>11 && d.slice(0,2)==="20") d=d.slice(2);
+  if(d.length===10 && d.charAt(0)==="1") d="0"+d;
+  return d;
+}
+function maskedPhone(ph){
+  const d=digitsOf(ph);
+  return d.length>6 ? d.slice(0,3)+"\u2022\u2022\u2022\u2022\u2022"+d.slice(-3) : d;
+}
+function initialsOf(m){
+  const n=String((m.name&&(m.name[lang]||m.name.en))||"").trim();
+  const parts=n.split(/\s+/);
+  const first=parts[0]?parts[0].charAt(0):"";
+  /* Arabic initials read as words ("تم"), so Arabic shows the first letter only */
+  if(lang==="ar") return first;
+  return first+(parts[1]?parts[1].charAt(0):"");
+}
+function memberMeta(m){
+  const st=m.status||{};
+  const label=st.type==="student" ? (lang==="ar"?"طالب":"Student") : (st.type==="work" ? (lang==="ar"?"بيشتغل":"Works") : "");
+  const what=st[lang]||st.en||"";
+  return label && what ? label+" \u00b7 "+what : (what||label);
+}
+function fillAvatar(el,m){
+  el.innerHTML="";
+  if(m.photo){ const img=document.createElement("img"); img.src=m.photo; img.alt=""; el.appendChild(img); }
+  else { el.textContent=initialsOf(m); }
+}
+function searchMembers(q){
+  const nq=normTxt(q), dq=digitsOf(q);
+  if(nq.length<2 && dq.length<3) return [];
+  const phoneQuery=/^[0-9+\s\-()]+$/.test(String(q).trim());
+  const hits=[];
+  MEMBERS.forEach(function(m){
+    const names=[normTxt(m.name.ar),normTxt(m.name.en)];
+    const ph=digitsOf(m.phone);
+    let score=0;
+    if(dq.length>=3 && ph.indexOf(dq)>=0) score=Math.max(score, phoneQuery?3:2);
+    if(nq.length>=2){
+      if(names.indexOf(nq)>=0) score=Math.max(score,4);
+      else if(names.some(function(n){ return n.indexOf(nq)===0; })) score=Math.max(score,2);
+      else if(names.some(function(n){ return n.indexOf(nq)>=0; })) score=Math.max(score,1);
+    }
+    if(score>0) hits.push({m:m,score:score});
+  });
+  hits.sort(function(a,b){ return b.score-a.score; });
+  return hits.map(function(h){ return h.m; });
+}
+function isExactHit(m,q){
+  const nq=normTxt(q), dq=digitsOf(q);
+  if(dq.length>=9 && digitsOf(m.phone)===dq) return true;
+  return [normTxt(m.name.ar),normTxt(m.name.en)].indexOf(nq)>=0;
+}
+function renderIdResults(){
+  const box=document.getElementById("idres"); if(!box) return;
+  box.innerHTML="";
+  const none=document.getElementById("idnone");
+  if(member){ if(none) none.hidden=true; return; }
+  const q=document.getElementById("idq").value.trim();
+  if(q.length<2){ if(none) none.hidden=true; return; }
+  const hits=searchMembers(q);
+  if(none) none.hidden=hits.length>0;
+  if(hits.length && isExactHit(hits[0],q)){ pickMember(hits[0]); return; }
+  hits.slice(0,25).forEach(function(m){
+    const b=document.createElement("button"); b.type="button"; b.className="res";
+    const av=document.createElement("div"); av.className="avatar"; fillAvatar(av,m);
+    const rt=document.createElement("span"); rt.className="rt";
+    const nm=document.createElement("b"); nm.textContent=m.name[lang]||m.name.en;
+    const ph=document.createElement("small"); ph.textContent=maskedPhone(m.phone);
+    rt.append(nm,ph); b.append(av,rt);
+    b.onclick=function(){ pickMember(m); };
+    box.appendChild(b);
+  });
+}
+function paintIdCard(){
+  if(!member) return;
+  const t=T[lang];
+  document.getElementById("idName").textContent=member.name[lang]||member.name.en;
+  document.getElementById("idPhone").textContent=maskedPhone(member.phone);
+  document.getElementById("idMeta").textContent=memberMeta(member);
+  const serv=document.getElementById("idServ"); serv.innerHTML="";
+  (member.services||[]).forEach(function(s){
+    const c=document.createElement("span"); c.className="chip"; c.textContent=(s&&(s[lang]||s.en))||""; serv.appendChild(c);
+  });
+  fillAvatar(document.getElementById("idAv"),member);
+  document.getElementById("idcard").hidden=false;
+  document.getElementById("name").value=member.name[lang]||member.name.en;
+  document.getElementById("phone").value=digitsOf(member.phone);
+  document.getElementById("idChange").textContent=t.change;
+}
+function pickMember(m){
+  member=m;
+  document.querySelectorAll("#form .field").forEach(function(el){ el.hidden=true; });
+  document.getElementById("name").readOnly=true;
+  document.getElementById("phone").readOnly=true;
+  document.getElementById("idq").value="";
+  document.getElementById("idres").innerHTML="";
+  document.getElementById("idnone").hidden=true;
+  paintIdCard();
+  renderRoute();
+  document.getElementById("form").scrollIntoView({behavior:"smooth",block:"center"});
+}
+function clearMember(){
+  member=null;
+  document.querySelectorAll("#form .field").forEach(function(el){ el.hidden=false; });
+  const nm=document.getElementById("name"), ph=document.getElementById("phone");
+  nm.readOnly=false; ph.readOnly=false; nm.value=""; ph.value="";
+  document.getElementById("idcard").hidden=true;
+  renderRoute();
+  document.getElementById("identify").scrollIntoView({behavior:"smooth",block:"start"});
+  document.getElementById("idq").focus();
+}
+function paintIdentity(){
+  const t=T[lang];
+  const set=(id,v)=>{const el=document.getElementById(id); if(el) el.textContent=v;};
+  set("t-whoTitle",t.whoTitle); set("t-whoLead",t.whoLead); set("t-whoLabel",t.whoLabel);
+  set("t-demo2",t.testTag); set("t-newTitle",t.newTitle); set("t-newBody",t.newBody);
+  set("idNotListed",t.notListed);
+  const inp=document.getElementById("idq"); if(inp) inp.placeholder=t.whoPh;
+  const c=document.getElementById("idContact");
+  if(c){ c.textContent=t.contact(PRIEST.phone); c.href="tel:"+PRIEST.phone; }
+  if(member) paintIdCard();
+  renderIdResults();
+}
+document.getElementById("idq").addEventListener("input",renderIdResults);
+document.getElementById("idq").addEventListener("keydown",function(e){
+  if(e.key!=="Enter") return;
+  e.preventDefault();
+  const hits=searchMembers(this.value.trim());
+  if(hits.length===1) pickMember(hits[0]);
+});
+document.getElementById("idNotListed").addEventListener("click",function(){
+  const n=document.getElementById("idnone"); n.hidden=false;
+  n.scrollIntoView({behavior:"smooth",block:"center"});
+});
+document.getElementById("idChange").addEventListener("click",clearMember);
 
 const ccBtn=document.getElementById("ccBtn"), ccList=document.getElementById("ccList");
 function paintCC(){
@@ -575,7 +783,9 @@ function renderRoute(){
   document.getElementById("viewDone").hidden=!on;
   document.querySelector(".lead").hidden=on;
   document.getElementById("viewDays").hidden=on;
-  document.getElementById("form").hidden=on || !selectedStart;
+  const hasSlot=!!selectedStart;
+  document.getElementById("identify").hidden=on || !hasSlot || !!member;
+  document.getElementById("form").hidden=on || !hasSlot || !member;
   if(on) paintConfirm(lastBooking());
 }
 window.addEventListener("hashchange",function(){ renderRoute(); window.scrollTo({top:0}); });
@@ -589,11 +799,17 @@ document.getElementById("calBtn").addEventListener("click",function(ev){
 document.getElementById("form").onsubmit=(e)=>{
   e.preventDefault();
   const t=T[lang];
-  const nm=checkName(), ph=checkPhone();
-  showErr("nameErr", nm.ok?"":nm.err);
-  showErr("phoneErr", ph.ok?"":ph.err);
-  if(!nm.ok || !ph.ok){ (nm.ok?document.getElementById("phone"):document.getElementById("name")).focus(); return; }
-  const booking={name:nm.value, phone:ph.value, personKey:personKey(), priest:PRIEST.id, start:document.getElementById("form").dataset.start};
+  let nm, ph;
+  if(member){
+    nm={ok:true, value:member.name[lang]||member.name.en};
+    ph={ok:true, value:member.phone};
+  }else{
+    nm=checkName(); ph=checkPhone();
+    showErr("nameErr", nm.ok?"":nm.err);
+    showErr("phoneErr", ph.ok?"":ph.err);
+    if(!nm.ok || !ph.ok){ (nm.ok?document.getElementById("phone"):document.getElementById("name")).focus(); return; }
+  }
+  const booking={name:nm.value, phone:ph.value, memberId:member?member.id:null, personKey:member?member.phone:personKey(), priest:PRIEST.id, start:document.getElementById("form").dataset.start};
   const prior=findPerson(booking.personKey); /* stays null until the database is on */
   booking.uid="conf-"+icsStamp(new Date(booking.start)).replace(/Z$/,"")+"-"+Math.random().toString(36).slice(2,8)+"@e3traf-booking";
   saveBooking(booking);
